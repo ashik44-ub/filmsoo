@@ -98,15 +98,16 @@ All Movies &amp; Web Series
               <div className="mt-6 text-center">
                 <Link
                   href="/browse"
-                  className="inline-flex h-[62px] w-[205px] items-center justify-between gap-2 rounded-full border border-white/15 bg-black px-4 text-[15px] font-bold text-white transition hover:border-white/35"
+                  className="inline-flex h-[62px] w-[230px] items-center justify-between gap-3 rounded-full border border-white/15 bg-black py-2 pl-2.5 pr-2 text-[16px] font-bold text-white shadow-[0_10px_30px_rgba(0,0,0,0.55)] transition hover:border-white/35"
                 >
-                  <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#ff2a2a" strokeWidth="1.7" className="shrink-0 drop-shadow-[0_0_7px_rgba(255,42,42,0.9)]" aria-hidden="true">
-                    <circle cx="12" cy="12" r="9.5" />
-                    <circle cx="12" cy="12" r="2.1" fill="#ff2a2a" stroke="none" />
-                    <circle cx="12" cy="5.6" r="2" /><circle cx="17.6" cy="15.2" r="2" /><circle cx="6.4" cy="15.2" r="2" />
-                  </svg>
+                  <span aria-hidden="true" className="flex h-[46px] w-[46px] shrink-0 items-center justify-center rounded-full bg-[#ff1a1a] shadow-[0_0_18px_rgba(255,26,26,0.75)]">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="1.8" aria-hidden="true">
+                      <rect x="3" y="5" width="18" height="14" rx="2" />
+                      <path d="M7 5v14M17 5v14M3 9h4M3 15h4M17 9h4M17 15h4" />
+                    </svg>
+                  </span>
                   See All
-                  <span aria-hidden="true" className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-white/50 text-[12px] leading-none">→</span>
+                  <span aria-hidden="true" className="flex h-[46px] w-[46px] shrink-0 items-center justify-center rounded-full bg-[#1c1c22] text-[18px] leading-none text-white">→</span>
                 </Link>
               </div>
             </>
