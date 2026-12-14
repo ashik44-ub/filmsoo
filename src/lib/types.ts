@@ -17,6 +17,7 @@ export interface Movie {
   duration: string; // e.g. "124 min" or "S01 E01-08"
   quality: string; // badge, e.g. "HD [Bangla Dubbed]"
   language: string;
+  platform: string; // OTT platform slug, "" = none
   categories: string[]; // category slugs
   synopsis: string;
   director: string;
@@ -38,6 +39,17 @@ export interface Category {
   slug: string;
   sort: number;
   showInNav: boolean;
+}
+
+export interface OttPlatform {
+  id: string;
+  name: string;
+  slug: string;
+  shortText: string; // letter badge inside the circle, e.g. "N", "D+", "Z5"
+  logoUrl: string; // optional logo image; overrides shortText when set
+  color: string; // hex ring colour, e.g. "#e50914"
+  order: number;
+  visible: boolean;
 }
 
 export interface Page {

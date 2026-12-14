@@ -1,7 +1,7 @@
 import Link from "next/link";
-import type { Category, Movie, Settings } from "@/lib/types";
+import type { Category, Movie, OttPlatform, Settings } from "@/lib/types";
 import { fmtViews } from "@/lib/types";
-import { listCategories, listMovies } from "@/lib/store";
+import { listCategories, listMovies, listOttPlatforms } from "@/lib/store";
 
 /** Relative time for card footers, e.g. "2 days ago". */
 export function relTime(ts: number): string {
@@ -424,21 +424,36 @@ export async function Sidebar() {
   );
 }
 
-const OTT_PLATFORMS: [string, string][] = [
-  ["Netflix", "N"],
-  ["Prime Video", "P"],
-  ["Hoichoi", "H"],
-  ["Chorki", "C"],
-  ["Disney+", "D+"],
-  ["Zee5", "Z5"],
-  ["SonyLIV", "S"],
-  ["Bongo", "B"],
-  ["Bioscope", "Bi"],
-  ["Addatimes", "A"],
-];
+/** Circular OTT badge: logo image if set, else short-text letter, gradient ring. */
+export function OttCircle({ platform, size = 84 }: { platform: OttPlatform; size?: number }) {
+  const color = /^#[0-9a-fA-F]{6}$/.test(platform.color) ? platform.color : "#22d3ee";
+  return (
+    <span
+      className="flex shrink-0 items-center justify-center rounded-full p-[2px] transition group-hover:brightness-150"
+      style={{
+        width: size, height: size,
+        background: `conic-gradient(from 210deg, ${color}, ${color}88, ${color})`,
+      }}
+    >
+      {platform.logoUrl ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={platform.logoUrl} alt={platform.name} className="h-full w-full rounded-full object-cover" loading="lazy" />
+      ) : (
+        <span className="flex h-full w-full items-center justify-center rounded-full bg-[#0b1035] text-lg font-extrabold text-white">
+          {platform.shortText}
+        </span>
+      )}
+    </span>
+  );
+}
 
-/** "WATCH BY OTT" circular platform strip (text badges, no copied logos). */
-export function OttStrip() {
+/** "WATCH BY OTT" circular platform strip, driven by Admin → OTT Platforms. */
+export async function OttStrip() {
+  const platforms = await listOttPlatforms({ visibleOnly: true });
+  if (platforms.length === 0) return null;
+  const counts = await Promise.all(
+    platforms.map(async (p) => (await listMovies({ publishedOnly: true, platform: p.slug, limit: 1 })).total)
+  );
   return (
     <section className="pt-5">
       <div className="mb-4 flex items-center justify-between gap-3">
@@ -446,33 +461,30 @@ export function OttStrip() {
           <span className="h-6 w-1 shrink-0 bg-cyan-400" aria-hidden="true" />
           Watch by OTT
         </h2>
-        <Link href="/browse" className="shrink-0 rounded-sm bg-blue-700 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider text-white transition hover:bg-blue-600">
+        <Link href="/ott" className="shrink-0 rounded-sm bg-blue-700 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider text-white transition hover:bg-blue-600">
           All Platforms →
         </Link>
       </div>
       <div className="ott-strip flex gap-4 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {OTT_PLATFORMS.map(([name, short], i) => {
-          const [a, b] = CHIP_HUES[i % CHIP_HUES.length];
-          return (
-            <Link
-              key={name}
-              href={`/search?q=${encodeURIComponent(name)}`}
-              className="group flex w-[92px] shrink-0 flex-col items-center gap-1.5"
-            >
-              <span
-                className="flex h-[84px] w-[84px] items-center justify-center rounded-full p-[2px] transition group-hover:brightness-150"
-                style={{ background: `conic-gradient(from 210deg, ${a}, ${b}, ${a})` }}
-              >
-                <span className="flex h-full w-full items-center justify-center rounded-full bg-[#0b1035] text-lg font-extrabold text-white">
-                  {short}
+        {platforms.map((p, i) => (
+          <Link
+            key={p.id}
+            href={`/ott/${p.slug}`}
+            className="group flex w-[92px] shrink-0 flex-col items-center gap-1.5"
+          >
+            <span className="relative">
+              <OttCircle platform={p} />
+              {counts[i] > 0 && (
+                <span className="absolute -right-1 -top-1 min-w-[22px] rounded-full bg-red-600 px-1 py-px text-center text-[11px] font-extrabold leading-tight text-white shadow">
+                  {counts[i]}
                 </span>
-              </span>
-              <span className="w-full truncate text-center text-[13px] font-semibold text-neutral-200 group-hover:text-white">
-                {name}
-              </span>
-            </Link>
-          );
-        })}
+              )}
+            </span>
+            <span className="w-full truncate text-center text-[13px] font-semibold text-neutral-200 group-hover:text-white">
+              {p.name}
+            </span>
+          </Link>
+        ))}
       </div>
     </section>
   );

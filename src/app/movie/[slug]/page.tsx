@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getMovieBySlug, getSettings, incrementViews, listCategories, listMovies } from "@/lib/store";
+import { getMovieBySlug, getSettings, incrementViews, getOttPlatformBySlug, listCategories, listMovies } from "@/lib/store";
 import { fmtViews } from "@/lib/types";
 import { AdSlot, MovieCard, PosterArt, SectionTitle, Sidebar, isPlaceholderArt } from "@/components/ui";
 import { siteUrl } from "@/lib/site";
@@ -56,7 +56,11 @@ export default async function MoviePage({ params }: { params: Promise<{ slug: st
   if (!movie || movie.status !== "published") notFound();
   await incrementViews(slug);
 
-  const [settings, categories] = await Promise.all([getSettings(), listCategories()]);
+  const [settings, categories, platform] = await Promise.all([
+    getSettings(),
+    listCategories(),
+    movie.platform ? getOttPlatformBySlug(movie.platform) : Promise.resolve(null),
+  ]);
   const catName = (s: string) => categories.find((c) => c.slug === s)?.name || s;
 
   let similar = (await listMovies({ publishedOnly: true, category: movie.categories[0], limit: 9 })).items
@@ -103,8 +107,17 @@ export default async function MoviePage({ params }: { params: Promise<{ slug: st
                   {movie.quality && <span className="font-semibold text-neutral-300">{movie.quality}</span>}
                   <span className="text-neutral-400">👁 {fmtViews(movie.views)} views</span>
                 </div>
-                {movie.categories.length > 0 && (
+                {(movie.categories.length > 0 || platform) && (
                   <div className="mt-4 flex flex-wrap gap-2">
+                    {platform && (
+                      <Link
+                        href={`/ott/${platform.slug}`}
+                        className="rounded-full border px-3.5 py-1 text-xs font-bold text-white transition hover:brightness-150"
+                        style={{ borderColor: platform.color, background: `${platform.color}33` }}
+                      >
+                        📺 {platform.name}
+                      </Link>
+                    )}
                     {movie.categories.map((c) => (
                       <Link
                         key={c}

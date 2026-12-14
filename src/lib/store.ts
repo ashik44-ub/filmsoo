@@ -1,8 +1,8 @@
 import mongoose from "mongoose";
 import { randomUUID } from "crypto";
-import type { Category, Movie, Page, Settings } from "./types";
+import type { Category, Movie, OttPlatform, Page, Settings } from "./types";
 import { defaultSettings } from "./types";
-import { demoCategories, demoMovies, demoPages } from "./demo";
+import { demoCategories, demoMovies, demoOttPlatforms, demoPages } from "./demo";
 import { cap, safeUrl } from "./site";
 
 /**
@@ -36,6 +36,7 @@ const movieSchema = new mongoose.Schema(
     title: String, slug: { type: String, index: true }, type: String,
     poster: String, backdrop: String, year: Number, rating: Number,
     duration: String, quality: String, language: String,
+    platform: String,
     categories: [String], synopsis: String, director: String, cast: String,
     trailerUrl: String, watchUrl: String,
     downloads: [{ label: String, note: String, size: String, url: String, _id: false }],
@@ -46,6 +47,13 @@ const movieSchema = new mongoose.Schema(
 );
 const categorySchema = new mongoose.Schema(
   { name: String, slug: { type: String, index: true }, sort: Number, showInNav: Boolean },
+  { versionKey: false }
+);
+const ottPlatformSchema = new mongoose.Schema(
+  {
+    name: String, slug: { type: String, index: true }, shortText: String,
+    logoUrl: String, color: String, order: Number, visible: Boolean,
+  },
   { versionKey: false }
 );
 const pageSchema = new mongoose.Schema(
@@ -59,6 +67,7 @@ function models() {
     Movie: mongoose.models.Movie || mongoose.model("Movie", movieSchema),
     Category: mongoose.models.Category || mongoose.model("Category", categorySchema),
     Page: mongoose.models.Page || mongoose.model("Page", pageSchema),
+    OttPlatform: mongoose.models.OttPlatform || mongoose.model("OttPlatform", ottPlatformSchema),
     Setting: mongoose.models.Setting || mongoose.model("Setting", settingsSchema),
   };
 }
@@ -70,6 +79,7 @@ const memShape = {
   movies: [...demoMovies] as Movie[],
   categories: [...demoCategories] as Category[],
   pages: [...demoPages] as Page[],
+  ottPlatforms: [...demoOttPlatforms] as OttPlatform[],
   settings: { ...defaultSettings } as Settings,
 };
 const mem = g.__filmsooMem ?? (g.__filmsooMem = memShape);
@@ -78,11 +88,17 @@ let seedChecked = false;
 async function maybeSeed() {
   if (!hasDb || seedChecked) return;
   seedChecked = true;
-  if (process.env.SEED_DEMO !== "1") return;
   try {
     await db();
-    const { Movie, Category, Page } = models();
-    if ((await Movie.countDocuments()) === 0) {
+    const { Movie, Category, Page, OttPlatform } = models();
+    // Default OTT platforms: seed only when the collection is completely
+    // empty, so platforms the admin deletes are not resurrected.
+    if ((await OttPlatform.countDocuments()) === 0) {
+      for (const { id, ...rest } of demoOttPlatforms) {
+        await OttPlatform.updateOne({ slug: rest.slug }, { $setOnInsert: rest }, { upsert: true });
+      }
+    }
+    if (process.env.SEED_DEMO === "1" && (await Movie.countDocuments()) === 0) {
       // Upsert by slug so concurrent serverless instances cannot duplicate seed data
       for (const { id, ...rest } of demoCategories) {
         await Category.updateOne({ slug: rest.slug }, { $setOnInsert: rest }, { upsert: true });
@@ -100,7 +116,11 @@ async function maybeSeed() {
 }
 
 function toMovie(doc: Record<string, unknown>): Movie {
-  return { ...(doc as unknown as Movie), id: String(doc._id) };
+  // platform defaults to "" for movies saved before the field existed
+  return { ...(doc as unknown as Movie), platform: (doc.platform as string) || "", id: String(doc._id) };
+}
+function toOttPlatform(doc: Record<string, unknown>): OttPlatform {
+  return { ...(doc as unknown as OttPlatform), id: String(doc._id) };
 }
 function toCategory(doc: Record<string, unknown>): Category {
   return { ...(doc as unknown as Category), id: String(doc._id) };
@@ -152,6 +172,7 @@ export async function saveSettings(patch: Partial<Settings>): Promise<Settings> 
 export async function listMovies(opts: {
   publishedOnly?: boolean;
   category?: string;
+  platform?: string;
   type?: string;
   search?: string;
   trending?: boolean;
@@ -165,6 +186,7 @@ export async function listMovies(opts: {
     let items = [...mem.movies];
     if (opts.publishedOnly) items = items.filter((m) => m.status === "published");
     if (opts.category) items = items.filter((m) => m.categories.includes(opts.category!));
+    if (opts.platform) items = items.filter((m) => (m.platform || "") === opts.platform);
     if (opts.type) items = items.filter((m) => m.type === opts.type);
     if (opts.trending) items = items.filter((m) => m.trending);
     if (opts.featured) items = items.filter((m) => m.featured);
@@ -187,6 +209,7 @@ export async function listMovies(opts: {
     const filter: Record<string, unknown> = {};
     if (opts.publishedOnly) filter.status = "published";
     if (opts.category) filter.categories = opts.category;
+    if (opts.platform) filter.platform = opts.platform;
     if (opts.type) filter.type = opts.type;
     if (opts.trending) filter.trending = true;
     if (opts.featured) filter.featured = true;
@@ -228,18 +251,18 @@ export async function getMovieById(id: string): Promise<Movie | null> {
 }
 
 async function uniqueSlug(
-  kind: "movie" | "category" | "page",
+  kind: "movie" | "category" | "page" | "ott",
   slug: string,
   selfId?: string
 ): Promise<string> {
   const taken = new Set<string>();
   if (!hasDb) {
-    const list = kind === "movie" ? mem.movies : kind === "category" ? mem.categories : mem.pages;
+    const list = kind === "movie" ? mem.movies : kind === "category" ? mem.categories : kind === "ott" ? mem.ottPlatforms : mem.pages;
     for (const item of list) if (item.id !== selfId) taken.add(item.slug);
   } else {
     await db();
-    const { Movie, Category, Page } = models();
-    const Model = kind === "movie" ? Movie : kind === "category" ? Category : Page;
+    const { Movie, Category, Page, OttPlatform } = models();
+    const Model = kind === "movie" ? Movie : kind === "category" ? Category : kind === "ott" ? OttPlatform : Page;
     const docs = await Model.find({ slug: new RegExp(`^${slug}(-\\d+)?$`) }).select("slug").lean();
     for (const d of docs as { _id: unknown; slug: string }[]) {
       if (String(d._id) !== selfId) taken.add(d.slug);
@@ -267,6 +290,7 @@ export async function saveMovie(input: Partial<Movie>): Promise<Movie> {
     duration: cap(input.duration, 60),
     quality: cap(input.quality || "HD", 80),
     language: cap(input.language, 80),
+    platform: cap(String(input.platform || "").trim().toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, ""), 80),
     categories: Array.isArray(input.categories)
       ? input.categories.slice(0, 30).map((c) => cap(c, 80))
       : [],
@@ -432,4 +456,68 @@ export async function deletePage(id: string): Promise<void> {
   await db();
   const { Page } = models();
   await Page.findByIdAndDelete(id);
+}
+
+// ---- OTT platforms ----------------------------------------------------------
+export async function listOttPlatforms(opts: { visibleOnly?: boolean } = {}): Promise<OttPlatform[]> {
+  await maybeSeed();
+  if (!hasDb) {
+    const items = [...mem.ottPlatforms].sort((a, b) => a.order - b.order);
+    return opts.visibleOnly ? items.filter((p) => p.visible) : items;
+  }
+  try {
+    await db();
+    const { OttPlatform } = models();
+    const docs = await OttPlatform.find(opts.visibleOnly ? { visible: { $ne: false } } : {})
+      .sort({ order: 1 })
+      .lean();
+    return docs.map((d) => toOttPlatform(d as Record<string, unknown>));
+  } catch {
+    return [];
+  }
+}
+
+export async function getOttPlatformBySlug(slug: string): Promise<OttPlatform | null> {
+  const platforms = await listOttPlatforms();
+  return platforms.find((p) => p.slug === slug) || null;
+}
+
+export async function saveOttPlatform(input: Partial<OttPlatform>): Promise<OttPlatform> {
+  const name = cap(input.name || "Platform", 120);
+  const colorRaw = String(input.color || "").trim();
+  const base: OttPlatform = {
+    id: input.id || randomUUID(),
+    name,
+    slug: await uniqueSlug("ott", cap(input.slug || "platform", 120), input.id),
+    shortText: cap(String(input.shortText || "").trim() || name.charAt(0).toUpperCase(), 6),
+    logoUrl: safeUrl(input.logoUrl),
+    color: /^#[0-9a-fA-F]{6}$/.test(colorRaw) ? colorRaw.toLowerCase() : "#22d3ee",
+    order: Math.min(9999, Math.max(-9999, Number(input.order) || 0)),
+    visible: input.visible !== false,
+  };
+  if (!hasDb) {
+    const i = mem.ottPlatforms.findIndex((p) => p.id === base.id);
+    if (i >= 0) mem.ottPlatforms[i] = base;
+    else mem.ottPlatforms.push(base);
+    return base;
+  }
+  await db();
+  const { OttPlatform } = models();
+  const { id, ...rest } = base;
+  if (input.id && mongoose.isValidObjectId(input.id)) {
+    const doc = await OttPlatform.findByIdAndUpdate(input.id, rest, { new: true }).lean();
+    if (doc) return toOttPlatform(doc as Record<string, unknown>);
+  }
+  const created = await OttPlatform.create(rest);
+  return toOttPlatform(created.toObject() as Record<string, unknown>);
+}
+
+export async function deleteOttPlatform(id: string): Promise<void> {
+  if (!hasDb) {
+    mem.ottPlatforms = mem.ottPlatforms.filter((p) => p.id !== id);
+    return;
+  }
+  await db();
+  const { OttPlatform } = models();
+  await OttPlatform.findByIdAndDelete(id);
 }

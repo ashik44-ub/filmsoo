@@ -1,12 +1,12 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import type { Category, DownloadLink, Movie } from "@/lib/types";
+import type { Category, DownloadLink, Movie, OttPlatform } from "@/lib/types";
 
 const empty: Partial<Movie> = {
   title: "", slug: "", type: "movie", poster: "", backdrop: "",
   year: new Date().getFullYear(), rating: 0, duration: "", quality: "HD",
-  language: "", categories: [], synopsis: "", director: "", cast: "",
+  language: "", platform: "", categories: [], synopsis: "", director: "", cast: "",
   trailerUrl: "", watchUrl: "",
   downloads: [
     { label: "1080p", note: "", size: "", url: "" },
@@ -16,7 +16,7 @@ const empty: Partial<Movie> = {
   featured: false, trending: false, status: "published", views: 0,
 };
 
-export default function MovieForm({ initial, categories }: { initial?: Movie; categories: Category[] }) {
+export default function MovieForm({ initial, categories, platforms = [] }: { initial?: Movie; categories: Category[]; platforms?: OttPlatform[] }) {
   const router = useRouter();
   const [form, setForm] = useState<Partial<Movie>>({ ...empty, ...initial });
   const [busy, setBusy] = useState(false);
@@ -80,6 +80,18 @@ export default function MovieForm({ initial, categories }: { initial?: Movie; ca
         {text("Duration / Episodes", "duration", "124 min  or  S01 E01-08")}
         {text("Quality badge", "quality", "HD [Bangla Dubbed]")}
         {text("Language", "language", "Bangla Dubbed")}
+        <div>
+          <label className="field">OTT Platform</label>
+          <select className="input" value={form.platform || ""} onChange={(e) => set("platform", e.target.value)}>
+            <option value="">None</option>
+            {platforms.map((p) => (
+              <option key={p.id} value={p.slug}>{p.name}</option>
+            ))}
+            {form.platform && !platforms.some((p) => p.slug === form.platform) && (
+              <option value={form.platform}>{form.platform} (deleted platform)</option>
+            )}
+          </select>
+        </div>
         {text("Director", "director")}
         <div className="sm:col-span-2">{text("Cast (comma separated)", "cast")}</div>
       </div>

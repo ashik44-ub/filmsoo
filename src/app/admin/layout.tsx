@@ -13,6 +13,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     ["/admin/movies", "🎬 Movies & Series"],
     ["/admin/movies/new", "➕ Add Movie"],
     ["/admin/categories", "🗂️ Categories"],
+    ["/admin/ott", "📺 OTT Platforms"],
     ["/admin/pages", "📄 Pages"],
     ["/admin/settings", "⚙️ Settings, Ads & SEO"],
   ] as const;

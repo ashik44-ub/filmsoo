@@ -1,4 +1,4 @@
-import type { Category, Movie, Page } from "./types";
+import type { Category, Movie, OttPlatform, Page } from "./types";
 
 // Generic demo content so the site renders before a database is connected.
 // Replace everything from Admin → Movies once live. Posters are placeholder
@@ -17,6 +17,22 @@ export const demoCategories: Category[] = [
   ["TV Shows", "tv-shows"],
 ].map(([name, slug], i) => ({ id: `cat-${slug}`, name, slug, sort: i, showInNav: true }));
 
+/** Default OTT platforms, seeded when the collection/store is empty. */
+export const demoOttPlatforms: OttPlatform[] = [
+  ["Netflix", "netflix", "N", "#e50914"],
+  ["Prime Video", "prime-video", "P", "#00a8e1"],
+  ["Hoichoi", "hoichoi", "H", "#00c853"],
+  ["Chorki", "chorki", "C", "#ff2e63"],
+  ["Disney+", "disney-plus", "D+", "#ff7a00"],
+  ["Zee5", "zee5", "Z5", "#7b2ff7"],
+  ["SonyLIV", "sonyliv", "S", "#8e44ad"],
+  ["Bongo", "bongo", "B", "#00bcd4"],
+  ["Bioscope", "bioscope", "Bi", "#4caf50"],
+  ["Addatimes", "addatimes", "A", "#ff4081"],
+].map(([name, slug, shortText, color], i) => ({
+  id: `ott-${slug}`, name, slug, shortText, logoUrl: "", color, order: i, visible: true,
+}));
+
 function demoMovie(partial: Partial<Movie> & { title: string; slug: string }): Movie {
   return {
     id: `demo-${partial.slug}`,
@@ -28,6 +44,7 @@ function demoMovie(partial: Partial<Movie> & { title: string; slug: string }): M
     duration: "120 min",
     quality: "HD",
     language: "",
+    platform: "",
     categories: [],
     synopsis: "Demo entry — replace this synopsis from the admin panel with the real storyline.",
     director: "",
@@ -50,9 +67,9 @@ function demoMovie(partial: Partial<Movie> & { title: string; slug: string }): M
 }
 
 export const demoMovies: Movie[] = [
-  demoMovie({ title: "Demo Movie One (2026) Bangla Dubbed WEB-DL", slug: "demo-movie-one", quality: "HD [Bangla Dubbed]", language: "Bangla Dubbed", categories: ["bangla-dubbed", "horror"], trending: true, featured: true, views: 8578, rating: 7.4, createdAt: now - 1 * day }),
-  demoMovie({ title: "Demo Movie Two (2026) Hindi WEB-DL", slug: "demo-movie-two", quality: "HD [Hindi]", language: "Hindi", categories: ["hindi", "action"], trending: true, views: 17752, createdAt: now - 2 * day }),
-  demoMovie({ title: "Demo Series One (2026) S01 E01-08 Bangla WEB-DL", slug: "demo-series-one", type: "series", duration: "S01 E01-08", quality: "HD [Bangla]", language: "Bangla", categories: ["bangla", "tv-shows", "drama"], trending: true, views: 3961, createdAt: now - 3 * day }),
+  demoMovie({ title: "Demo Movie One (2026) Bangla Dubbed WEB-DL", slug: "demo-movie-one", platform: "netflix", quality: "HD [Bangla Dubbed]", language: "Bangla Dubbed", categories: ["bangla-dubbed", "horror"], trending: true, featured: true, views: 8578, rating: 7.4, createdAt: now - 1 * day }),
+  demoMovie({ title: "Demo Movie Two (2026) Hindi WEB-DL", slug: "demo-movie-two", platform: "prime-video", quality: "HD [Hindi]", language: "Hindi", categories: ["hindi", "action"], trending: true, views: 17752, createdAt: now - 2 * day }),
+  demoMovie({ title: "Demo Series One (2026) S01 E01-08 Bangla WEB-DL", slug: "demo-series-one", platform: "hoichoi", type: "series", duration: "S01 E01-08", quality: "HD [Bangla]", language: "Bangla", categories: ["bangla", "tv-shows", "drama"], trending: true, views: 3961, createdAt: now - 3 * day }),
   demoMovie({ title: "Demo Movie Three (2025) Dual Audio BluRay", slug: "demo-movie-three", year: 2025, quality: "HD [Hindi-English]", language: "Dual Audio", categories: ["dual-audio", "thriller"], rating: 6.5, views: 6900, createdAt: now - 4 * day }),
   demoMovie({ title: "Demo Movie Four (2025) Bangla WEB-DL", slug: "demo-movie-four", year: 2025, quality: "HD [Bangla]", language: "Bangla", categories: ["bangla", "romance"], rating: 7.8, views: 2400, createdAt: now - 5 * day }),
   demoMovie({ title: "Demo Movie Five (2024) Hindi Dubbed WEB-DL", slug: "demo-movie-five", year: 2024, quality: "HD [Hindi Dubbed]", language: "Hindi Dubbed", categories: ["hindi-dubbed", "comedy"], views: 1500, createdAt: now - 6 * day }),
