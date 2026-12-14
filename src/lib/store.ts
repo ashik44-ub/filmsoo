@@ -1,0 +1,372 @@
+import mongoose from "mongoose";
+import { randomUUID } from "crypto";
+import type { Category, Movie, Page, Settings } from "./types";
+import { defaultSettings } from "./types";
+import { demoCategories, demoMovies, demoPages } from "./demo";
+
+/**
+ * Data layer. With MONGODB_URI set everything lives in MongoDB.
+ * Without it the app runs in demo mode on in-memory data (admin edits
+ * work but reset on restart) so the site builds/runs before deploy setup.
+ */
+
+const uri = process.env.MONGODB_URI || "";
+export const hasDb = Boolean(uri);
+
+let connPromise: Promise<typeof mongoose> | null = null;
+async function db() {
+  if (!hasDb) throw new Error("No MONGODB_URI");
+  if (!connPromise) {
+    connPromise = mongoose.connect(uri, {
+      dbName: process.env.MONGODB_DB || "filmsoo",
+      serverSelectionTimeoutMS: 8000,
+    });
+  }
+  return connPromise;
+}
+
+const movieSchema = new mongoose.Schema(
+  {
+    title: String, slug: { type: String, index: true }, type: String,
+    poster: String, backdrop: String, year: Number, rating: Number,
+    duration: String, quality: String, language: String,
+    categories: [String], synopsis: String, director: String, cast: String,
+    trailerUrl: String, watchUrl: String,
+    downloads: [{ label: String, note: String, size: String, url: String, _id: false }],
+    featured: Boolean, trending: Boolean, status: String, views: Number,
+    createdAt: Number, updatedAt: Number,
+  },
+  { versionKey: false }
+);
+const categorySchema = new mongoose.Schema(
+  { name: String, slug: { type: String, index: true }, sort: Number, showInNav: Boolean },
+  { versionKey: false }
+);
+const pageSchema = new mongoose.Schema(
+  { title: String, slug: { type: String, index: true }, content: String, showInFooter: Boolean },
+  { versionKey: false }
+);
+const settingsSchema = new mongoose.Schema({ key: String, value: mongoose.Schema.Types.Mixed }, { versionKey: false });
+
+function models() {
+  return {
+    Movie: mongoose.models.Movie || mongoose.model("Movie", movieSchema),
+    Category: mongoose.models.Category || mongoose.model("Category", categorySchema),
+    Page: mongoose.models.Page || mongoose.model("Page", pageSchema),
+    Setting: mongoose.models.Setting || mongoose.model("Setting", settingsSchema),
+  };
+}
+
+// ---- in-memory demo store ---------------------------------------------------
+// globalThis so API routes and pages share one demo store in the same process
+const g = globalThis as unknown as { __filmsooMem?: typeof memShape };
+const memShape = {
+  movies: [...demoMovies] as Movie[],
+  categories: [...demoCategories] as Category[],
+  pages: [...demoPages] as Page[],
+  settings: { ...defaultSettings } as Settings,
+};
+const mem = g.__filmsooMem ?? (g.__filmsooMem = memShape);
+
+let seedChecked = false;
+async function maybeSeed() {
+  if (!hasDb || seedChecked) return;
+  seedChecked = true;
+  if (process.env.SEED_DEMO !== "1") return;
+  try {
+    await db();
+    const { Movie, Category, Page } = models();
+    if ((await Movie.countDocuments()) === 0) {
+      await Category.insertMany(demoCategories.map(({ id, ...rest }) => rest));
+      await Page.insertMany(demoPages.map(({ id, ...rest }) => rest));
+      await Movie.insertMany(demoMovies.map(({ id, ...rest }) => rest));
+    }
+  } catch {
+    /* seeding is best-effort */
+  }
+}
+
+function toMovie(doc: Record<string, unknown>): Movie {
+  return { ...(doc as unknown as Movie), id: String(doc._id) };
+}
+function toCategory(doc: Record<string, unknown>): Category {
+  return { ...(doc as unknown as Category), id: String(doc._id) };
+}
+function toPage(doc: Record<string, unknown>): Page {
+  return { ...(doc as unknown as Page), id: String(doc._id) };
+}
+
+// ---- settings ---------------------------------------------------------------
+export async function getSettings(): Promise<Settings> {
+  if (!hasDb) return { ...mem.settings };
+  try {
+    await db();
+    const { Setting } = models();
+    const doc = await Setting.findOne({ key: "site" }).lean();
+    return { ...defaultSettings, ...((doc?.value as Partial<Settings>) || {}) };
+  } catch {
+    return { ...defaultSettings };
+  }
+}
+
+export async function saveSettings(patch: Partial<Settings>): Promise<Settings> {
+  const next = { ...(await getSettings()), ...patch };
+  if (!hasDb) {
+    mem.settings = next;
+    return next;
+  }
+  await db();
+  const { Setting } = models();
+  await Setting.updateOne({ key: "site" }, { $set: { value: next } }, { upsert: true });
+  return next;
+}
+
+// ---- movies -----------------------------------------------------------------
+export async function listMovies(opts: {
+  publishedOnly?: boolean;
+  category?: string;
+  type?: string;
+  search?: string;
+  trending?: boolean;
+  featured?: boolean;
+  sort?: "latest" | "views" | "rating";
+  limit?: number;
+  skip?: number;
+} = {}): Promise<{ items: Movie[]; total: number }> {
+  await maybeSeed();
+  if (!hasDb) {
+    let items = [...mem.movies];
+    if (opts.publishedOnly) items = items.filter((m) => m.status === "published");
+    if (opts.category) items = items.filter((m) => m.categories.includes(opts.category!));
+    if (opts.type) items = items.filter((m) => m.type === opts.type);
+    if (opts.trending) items = items.filter((m) => m.trending);
+    if (opts.featured) items = items.filter((m) => m.featured);
+    if (opts.search) {
+      const q = opts.search.toLowerCase();
+      items = items.filter((m) => m.title.toLowerCase().includes(q));
+    }
+    items.sort((a, b) =>
+      opts.sort === "views" ? b.views - a.views
+      : opts.sort === "rating" ? b.rating - a.rating
+      : b.createdAt - a.createdAt
+    );
+    const total = items.length;
+    const skip = opts.skip || 0;
+    return { items: items.slice(skip, skip + (opts.limit || 60)), total };
+  }
+  try {
+    await db();
+    const { Movie } = models();
+    const filter: Record<string, unknown> = {};
+    if (opts.publishedOnly) filter.status = "published";
+    if (opts.category) filter.categories = opts.category;
+    if (opts.type) filter.type = opts.type;
+    if (opts.trending) filter.trending = true;
+    if (opts.featured) filter.featured = true;
+    if (opts.search) filter.title = { $regex: opts.search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), $options: "i" };
+    const sort = opts.sort === "views" ? { views: -1 } : opts.sort === "rating" ? { rating: -1 } : { createdAt: -1 };
+    const [docs, total] = await Promise.all([
+      Movie.find(filter).sort(sort as never).skip(opts.skip || 0).limit(opts.limit || 60).lean(),
+      Movie.countDocuments(filter),
+    ]);
+    return { items: docs.map((d) => toMovie(d as Record<string, unknown>)), total };
+  } catch {
+    return { items: [], total: 0 };
+  }
+}
+
+export async function getMovieBySlug(slug: string): Promise<Movie | null> {
+  await maybeSeed();
+  if (!hasDb) return mem.movies.find((m) => m.slug === slug) || null;
+  try {
+    await db();
+    const { Movie } = models();
+    const doc = await Movie.findOne({ slug }).lean();
+    return doc ? toMovie(doc as Record<string, unknown>) : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function getMovieById(id: string): Promise<Movie | null> {
+  if (!hasDb) return mem.movies.find((m) => m.id === id) || null;
+  try {
+    await db();
+    const { Movie } = models();
+    const doc = await Movie.findById(id).lean();
+    return doc ? toMovie(doc as Record<string, unknown>) : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function saveMovie(input: Partial<Movie>): Promise<Movie> {
+  const now = Date.now();
+  const base: Movie = {
+    id: input.id || randomUUID(),
+    title: input.title || "Untitled",
+    slug: input.slug || "untitled",
+    type: input.type === "series" ? "series" : "movie",
+    poster: input.poster || "",
+    backdrop: input.backdrop || "",
+    year: Number(input.year) || new Date().getFullYear(),
+    rating: Number(input.rating) || 0,
+    duration: input.duration || "",
+    quality: input.quality || "HD",
+    language: input.language || "",
+    categories: Array.isArray(input.categories) ? input.categories : [],
+    synopsis: input.synopsis || "",
+    director: input.director || "",
+    cast: input.cast || "",
+    trailerUrl: input.trailerUrl || "",
+    watchUrl: input.watchUrl || "",
+    downloads: Array.isArray(input.downloads) ? input.downloads : [],
+    featured: Boolean(input.featured),
+    trending: Boolean(input.trending),
+    status: input.status === "draft" ? "draft" : "published",
+    views: Number(input.views) || 0,
+    createdAt: input.createdAt || now,
+    updatedAt: now,
+  };
+  if (!hasDb) {
+    const i = mem.movies.findIndex((m) => m.id === base.id);
+    if (i >= 0) mem.movies[i] = base;
+    else mem.movies.unshift(base);
+    return base;
+  }
+  await db();
+  const { Movie } = models();
+  const { id, ...rest } = base;
+  if (input.id && mongoose.isValidObjectId(input.id)) {
+    const doc = await Movie.findByIdAndUpdate(input.id, rest, { new: true }).lean();
+    if (doc) return toMovie(doc as Record<string, unknown>);
+  }
+  const created = await Movie.create(rest);
+  return toMovie(created.toObject() as Record<string, unknown>);
+}
+
+export async function deleteMovie(id: string): Promise<void> {
+  if (!hasDb) {
+    mem.movies = mem.movies.filter((m) => m.id !== id);
+    return;
+  }
+  await db();
+  const { Movie } = models();
+  await Movie.findByIdAndDelete(id);
+}
+
+export async function incrementViews(slug: string): Promise<void> {
+  if (!hasDb) {
+    const m = mem.movies.find((x) => x.slug === slug);
+    if (m) m.views += 1;
+    return;
+  }
+  try {
+    await db();
+    const { Movie } = models();
+    await Movie.updateOne({ slug }, { $inc: { views: 1 } });
+  } catch { /* ignore */ }
+}
+
+// ---- categories -------------------------------------------------------------
+export async function listCategories(): Promise<Category[]> {
+  await maybeSeed();
+  if (!hasDb) return [...mem.categories].sort((a, b) => a.sort - b.sort);
+  try {
+    await db();
+    const { Category } = models();
+    const docs = await Category.find().sort({ sort: 1 }).lean();
+    return docs.map((d) => toCategory(d as Record<string, unknown>));
+  } catch {
+    return [];
+  }
+}
+
+export async function saveCategory(input: Partial<Category>): Promise<Category> {
+  const base: Category = {
+    id: input.id || randomUUID(),
+    name: input.name || "Category",
+    slug: input.slug || "category",
+    sort: Number(input.sort) || 0,
+    showInNav: input.showInNav !== false,
+  };
+  if (!hasDb) {
+    const i = mem.categories.findIndex((c) => c.id === base.id);
+    if (i >= 0) mem.categories[i] = base;
+    else mem.categories.push(base);
+    return base;
+  }
+  await db();
+  const { Category } = models();
+  const { id, ...rest } = base;
+  if (input.id && mongoose.isValidObjectId(input.id)) {
+    const doc = await Category.findByIdAndUpdate(input.id, rest, { new: true }).lean();
+    if (doc) return toCategory(doc as Record<string, unknown>);
+  }
+  const created = await Category.create(rest);
+  return toCategory(created.toObject() as Record<string, unknown>);
+}
+
+export async function deleteCategory(id: string): Promise<void> {
+  if (!hasDb) {
+    mem.categories = mem.categories.filter((c) => c.id !== id);
+    return;
+  }
+  await db();
+  const { Category } = models();
+  await Category.findByIdAndDelete(id);
+}
+
+// ---- pages ------------------------------------------------------------------
+export async function listPages(): Promise<Page[]> {
+  await maybeSeed();
+  if (!hasDb) return [...mem.pages];
+  try {
+    await db();
+    const { Page } = models();
+    const docs = await Page.find().lean();
+    return docs.map((d) => toPage(d as Record<string, unknown>));
+  } catch {
+    return [];
+  }
+}
+
+export async function getPageBySlug(slug: string): Promise<Page | null> {
+  const pages = await listPages();
+  return pages.find((p) => p.slug === slug) || null;
+}
+
+export async function savePage(input: Partial<Page>): Promise<Page> {
+  const base: Page = {
+    id: input.id || randomUUID(),
+    title: input.title || "Page",
+    slug: input.slug || "page",
+    content: input.content || "",
+    showInFooter: input.showInFooter !== false,
+  };
+  if (!hasDb) {
+    const i = mem.pages.findIndex((p) => p.id === base.id);
+    if (i >= 0) mem.pages[i] = base;
+    else mem.pages.push(base);
+    return base;
+  }
+  await db();
+  const { Page } = models();
+  const { id, ...rest } = base;
+  if (input.id && mongoose.isValidObjectId(input.id)) {
+    const doc = await Page.findByIdAndUpdate(input.id, rest, { new: true }).lean();
+    if (doc) return toPage(doc as Record<string, unknown>);
+  }
+  const created = await Page.create(rest);
+  return toPage(created.toObject() as Record<string, unknown>);
+}
+
+export async function deletePage(id: string): Promise<void> {
+  if (!hasDb) {
+    mem.pages = mem.pages.filter((p) => p.id !== id);
+    return;
+  }
+  await db();
+  const { Page } = models();
+  await Page.findByIdAndDelete(id);
+}
