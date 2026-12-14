@@ -160,6 +160,30 @@ table.dl td { border: 1px solid var(--line); padding: 12px; background: var(--pa
 }
 .ott-expand { animation: ott-expand-in 0.25s ease both; }
 
+/* Detail Watch Online: pulsing play button + slow backdrop zoom + fade-in */
+@keyframes play-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(34, 211, 238, 0.55), 0 0 32px rgba(34, 211, 238, 0.65); }
+  70% { box-shadow: 0 0 0 26px rgba(34, 211, 238, 0), 0 0 32px rgba(34, 211, 238, 0.65); }
+  100% { box-shadow: 0 0 0 0 rgba(34, 211, 238, 0), 0 0 32px rgba(34, 211, 238, 0.65); }
+}
+.play-pulse { animation: play-pulse 1.8s ease-out infinite; transition: transform 0.25s ease; }
+.play-pulse:hover { transform: scale(1.08); }
+@keyframes ken-burns {
+  from { transform: scale(1); }
+  to { transform: scale(1.12); }
+}
+.ken-burns { animation: ken-burns 14s ease-in-out infinite alternate; }
+@keyframes fade-slide-in {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.fade-slide-in { animation: fade-slide-in 0.55s ease both; }
+@keyframes heading-glow {
+  0%, 100% { box-shadow: 0 0 0 rgba(250, 204, 21, 0); }
+  50% { box-shadow: 0 0 18px rgba(250, 204, 21, 0.35); }
+}
+.heading-glow { animation: heading-glow 2.6s ease-in-out infinite; }
+
 /* ---- reference-style animations ---- */
 /* Hero slider: slide width drives the track transform (1 mobile / 2 desktop) */
 .hero-track { --hero-slide: 100%; will-change: transform; }

@@ -43,7 +43,7 @@ function PanelHeading({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex items-center gap-4">
       <span className="h-px flex-1 bg-gradient-to-r from-transparent to-cyan-400" aria-hidden="true" />
-      <h2 className="rounded-full border border-yellow-400/70 px-6 py-2 text-center font-serif text-xl font-bold text-yellow-400">
+      <h2 className="heading-glow rounded-full border border-yellow-400/70 px-6 py-2 text-center font-serif text-xl font-bold text-yellow-400">
         {children}
       </h2>
       <span className="h-px flex-1 bg-gradient-to-l from-transparent to-yellow-400" aria-hidden="true" />
@@ -159,7 +159,7 @@ export default async function MoviePage({ params }: { params: Promise<{ slug: st
           <AdSlot code={settings.adDetailBanner} />
 
           {/* Watch Online */}
-          <section className="mt-8 rounded-2xl bg-gradient-to-r from-cyan-400 via-teal-300 to-yellow-400 p-px">
+          <section className="fade-slide-in mt-8 rounded-2xl bg-gradient-to-r from-cyan-400 via-teal-300 to-yellow-400 p-px">
             <div className="rounded-2xl bg-black p-5 sm:p-6">
               <PanelHeading>▶ Watch Online</PanelHeading>
               <div className="relative mt-5 aspect-video w-full overflow-hidden rounded-xl bg-neutral-950">
@@ -177,10 +177,10 @@ export default async function MoviePage({ params }: { params: Promise<{ slug: st
                       src={isPlaceholderArt(movie.backdrop) ? poster : movie.backdrop}
                       title={movie.title}
                       showTitle={false}
-                      className="h-full w-full object-cover opacity-70"
+                      className="ken-burns h-full w-full object-cover opacity-70"
                     />
                     <span className="absolute inset-0 flex items-center justify-center">
-                      <span className="flex h-20 w-20 items-center justify-center rounded-full bg-cyan-500 text-3xl text-white shadow-[0_0_32px_rgba(34,211,238,0.65)]">
+                      <span className="play-pulse flex h-20 w-20 cursor-pointer items-center justify-center rounded-full bg-cyan-500 text-3xl text-white">
                         ▶
                       </span>
                     </span>
