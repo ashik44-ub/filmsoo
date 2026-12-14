@@ -3,8 +3,8 @@
 @tailwind utilities;
 
 :root {
-  --bg: #050a2e;
-  --bg-glow: #0a1145;
+  --bg: #060b36;
+  --bg-glow: #16237a;
   --panel: #0b1035;
   --panel2: #131a4a;
   --line: #232a5e;
@@ -29,8 +29,8 @@ body {
    (reference layout). Detail pages switch the whole panel to black. */
 .page-panel {
   background:
-    radial-gradient(1100px 620px at 50% -120px, var(--bg-glow) 0%, rgba(10, 17, 69, 0) 62%),
-    linear-gradient(180deg, #070d38 0%, var(--bg) 340px, #03061f 100%);
+    radial-gradient(1200px 700px at 50% -140px, var(--bg-glow) 0%, rgba(22, 35, 122, 0) 64%),
+    linear-gradient(180deg, #0d1660 0%, var(--bg) 380px, #04082a 100%);
   background-color: var(--bg);
 }
 .page-panel:has(.detail-page) { background: #000; }
@@ -59,7 +59,7 @@ body {
 
 /* ---- movie card: square corners, black centred footer ---- */
 .card {
-  background: #000;
+  background: #111;
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 0;
   overflow: hidden;

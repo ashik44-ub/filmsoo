@@ -96,7 +96,7 @@ const CHIP_HUES: [string, string][] = [
 ];
 
 export function Header({ settings, howToHref = "/page/about" }: { settings: Settings; howToHref?: string }) {
-  const navLink = "text-[15px] font-medium text-white transition hover:text-[#22d3ee]";
+  const navLink = "text-[15px] font-medium text-[#cbd5e1] transition hover:text-white";
   return (
     <header className="sticky top-0 z-40 bg-[#111]">
       <div className="mx-auto flex min-h-16 w-full max-w-[1270px] flex-wrap items-center gap-x-8 gap-y-3 px-4 py-3">
@@ -147,6 +147,8 @@ export function CategoryNav({
   totalCount: number;
 }) {
   const nav = categories.filter((c) => c.showInNav);
+  const chipLabel = (name: string) =>
+    name === "Romance" ? "Romantic" : name === "TV Shows" ? "Web-Series" : name;
   const requestPage = pages.some((p) => p.slug === "contact") ? "/page/contact" : null;
   return (
     <div className="pb-1 pt-4">
@@ -162,34 +164,34 @@ export function CategoryNav({
                 background: `linear-gradient(#0b1035,#0b1035) padding-box, linear-gradient(90deg, ${a}, ${b}) border-box`,
               }}
             >
-              {c.name}
+              {chipLabel(c.name)}
             </Link>
           );
         })}
       </div>
       <div className="mt-2.5 flex flex-wrap items-center justify-center gap-2.5">
-        {settings.socialTelegram && (
-          <a
-            href={settings.socialTelegram}
-            target="_blank"
-            rel="noreferrer"
-            className="chip-nav !border-0 bg-[#229ed9] px-5 font-bold"
-          >
-            ✈ Telegram
-          </a>
-        )}
+        <a
+          href={settings.socialTelegram || "/page/contact"}
+          {...(settings.socialTelegram ? { target: "_blank", rel: "noreferrer" } : {})}
+          className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-[#229ed9] px-5 py-1.5 text-sm font-bold text-white transition hover:brightness-110"
+        >
+          <span aria-hidden="true">✈</span> Telegram
+        </a>
         {requestPage && (
-          <Link href={requestPage} className="chip-nav !border-0 bg-slate-600 px-5 font-bold">
-            Movie Request
+          <Link
+            href={requestPage}
+            className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-[#2b3a67] px-5 py-1.5 text-sm font-bold text-white transition hover:brightness-125"
+          >
+            <span aria-hidden="true">💬</span> Movie Request
           </Link>
         )}
         <Link
           href="/browse"
-          className="chip-nav relative !border-0 bg-gradient-to-r from-purple-600 to-fuchsia-600 px-5 font-bold"
+          className="relative inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-gradient-to-r from-purple-600 to-fuchsia-600 px-5 py-1.5 text-sm font-bold text-white transition hover:brightness-110"
         >
-          Latest Updates
+          <span aria-hidden="true">🕐</span> Latest Updates
           {totalCount > 0 && (
-            <span className="ml-2 rounded-full bg-red-600 px-1.5 py-px text-[11px] font-extrabold leading-none text-white">
+            <span className="absolute -right-2 -top-2 rounded-full bg-red-600 px-1.5 py-px text-[11px] font-extrabold leading-none text-white">
               {totalCount}
             </span>
           )}
@@ -201,7 +203,7 @@ export function CategoryNav({
 
 export function Footer({ settings, pages }: { settings: Settings; pages: { slug: string; title: string }[] }) {
   return (
-    <footer className="w-full pb-6 pt-10">
+    <footer className="-mx-4 mt-10 w-[calc(100%+2rem)]">
       <AdSlot code={settings.adFooterBanner} />
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2 bg-[#1e1e1e] px-5 py-3.5">
         <p className="text-[13px] text-neutral-400">
@@ -221,14 +223,14 @@ export function Footer({ settings, pages }: { settings: Settings; pages: { slug:
         <a
           href="#top"
           aria-label="Back to top"
-          className="ml-auto flex h-8 w-8 items-center justify-center bg-[#2c2c2c] text-neutral-300 transition hover:bg-[#3a3a3a] hover:text-white"
+          className="ml-auto flex h-9 w-9 items-center justify-center rounded-md bg-[#2c2c2c] text-neutral-300 transition hover:bg-[#3a3a3a] hover:text-white"
         >
-          ↑
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 15 7-7 7 7" /></svg>
         </a>
+        {settings.footerText && (
+          <p className="w-full text-xs leading-relaxed text-neutral-500">{settings.footerText}</p>
+        )}
       </div>
-      {settings.footerText && (
-        <p className="px-1 pt-3 text-center text-xs leading-relaxed text-neutral-500">{settings.footerText}</p>
-      )}
     </footer>
   );
 }
@@ -247,7 +249,7 @@ export function MovieCard({ movie }: { movie: Movie; showStory?: boolean }) {
           <span className="flex h-14 w-14 items-center justify-center rounded-full bg-white/95 text-xl text-black shadow-lg">▶</span>
         </span>
       </div>
-      <div className="bg-black px-2 pb-3 pt-2 text-center">
+      <div className="bg-[#111] px-2 pb-3 pt-2 text-center">
         <p className="text-xs font-semibold text-green-500">🕐 {relTime(movie.createdAt)}</p>
         <h3 className="mt-1 line-clamp-2 min-h-10 text-sm font-bold leading-snug text-white group-hover:text-[#22d3ee] sm:text-[15px]">
           {movie.title}
@@ -257,30 +259,32 @@ export function MovieCard({ movie }: { movie: Movie; showStory?: boolean }) {
   );
 }
 
-/** Wide 16:9 slider card (home hero row). */
+/** Wide 16:9 slider card (home hero row), artwork inset in a navy frame. */
 export function SliderCard({ movie }: { movie: Movie }) {
   return (
     <Link
       href={`/movie/${movie.slug}`}
-      className="group relative block overflow-hidden rounded-2xl border border-cyan-400/60 shadow-[0_0_18px_rgba(34,211,238,0.35)]"
+      className="group block rounded-2xl border border-cyan-400/60 bg-[#0a1145] p-1.5 shadow-[0_0_18px_rgba(34,211,238,0.35)]"
     >
-      <PosterArt
-        src={isPlaceholderArt(movie.backdrop) ? movie.poster : movie.backdrop}
-        title={movie.title}
-        showTitle={false}
-        className="aspect-video w-full object-cover"
-      />
-      <span className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/35 to-transparent" />
-      <span className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-0 transition duration-200 group-hover:opacity-100">
-        <span className="flex h-16 w-16 items-center justify-center rounded-full bg-white/95 text-2xl text-black shadow-lg">▶</span>
-      </span>
-      <span className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-4">
-        <span className="min-w-0">
-          <span className="line-clamp-2 text-base font-extrabold leading-snug text-white sm:text-lg">{movie.title}</span>
-          <span className="mt-0.5 block text-[13px] text-neutral-400">{movie.year}</span>
+      <span className="relative block overflow-hidden rounded-xl">
+        <PosterArt
+          src={isPlaceholderArt(movie.backdrop) ? movie.poster : movie.backdrop}
+          title={movie.title}
+          showTitle={false}
+          className="aspect-video w-full object-cover"
+        />
+        <span className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/35 to-transparent" />
+        <span className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-0 transition duration-200 group-hover:opacity-100">
+          <span className="flex h-16 w-16 items-center justify-center rounded-full bg-white/95 text-2xl text-black shadow-lg">▶</span>
         </span>
-        <span className="shrink-0 bg-blue-600 px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-wide text-white">
-          {movie.type === "series" ? "Series" : "Movie"}
+        <span className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-3.5">
+          <span className="min-w-0">
+            <span className="block truncate text-base font-extrabold leading-snug text-white">{movie.title}</span>
+            <span className="mt-0.5 block text-[13px] text-neutral-400">{movie.year}</span>
+          </span>
+          <span className="shrink-0 bg-blue-600 px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-wide text-white">
+            {movie.type === "series" ? "Series" : "Movie"}
+          </span>
         </span>
       </span>
     </Link>
@@ -299,21 +303,24 @@ export function Pagination({ page, totalPages, base }: { page: number; totalPage
   );
 }
 
-export function SectionTitle({ children, href }: { children: React.ReactNode; href?: string }) {
+export function SectionTitle({ children, href, actions }: { children: React.ReactNode; href?: string; actions?: React.ReactNode }) {
   return (
     <div className="mb-4 mt-9 flex items-center justify-between gap-3">
       <h2 className="flex items-center gap-2.5 text-xl font-extrabold text-white">
         <span className="h-6 w-1 shrink-0 bg-cyan-400" aria-hidden="true" />
         {children}
       </h2>
-      {href && (
-        <Link
-          href={href}
-          className="shrink-0 rounded-full bg-blue-600 px-3.5 py-1 text-[11px] font-extrabold uppercase tracking-wider text-white transition hover:bg-blue-500"
-        >
-          See All
-        </Link>
-      )}
+      <span className="flex shrink-0 items-center gap-2">
+        {actions}
+        {href && (
+          <Link
+            href={href}
+            className="rounded-sm bg-sky-500 px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wider text-white transition hover:bg-sky-400"
+          >
+            See All
+          </Link>
+        )}
+      </span>
     </div>
   );
 }
@@ -333,10 +340,11 @@ export async function Sidebar() {
   );
   const years = [...new Set(catalogue.items.map((m) => m.year).filter(Boolean))].sort((a, b) => b - a);
   return (
-    <aside className="min-w-0">
+    <aside className="min-w-0 pt-5 lg:border-l lg:border-[#1e2a6b] lg:pl-6">
       {popular.items.length > 0 && (
         <>
-          <h2 className="mb-4 mt-5 text-xl font-extrabold text-white">Popular</h2>
+          <h2 className="text-xl font-extrabold text-white">Popular</h2>
+          <div className="mb-4 mt-2 h-1 w-full bg-gradient-to-r from-red-500 via-yellow-400 via-40% to-cyan-400" aria-hidden="true" />
           <div className="flex flex-col gap-3">
             {popular.items.map((m) => (
               <Link key={m.id} href={`/movie/${m.slug}`} className="group relative block overflow-hidden rounded-lg">
@@ -350,6 +358,11 @@ export async function Sidebar() {
                 <span className="absolute inset-x-0 bottom-0 p-3">
                   <span className="block truncate text-sm font-bold leading-snug text-white group-hover:text-[#22d3ee]">{m.title}</span>
                   <span className="mt-0.5 block text-xs text-neutral-400">{m.year}</span>
+                  {(m.quality || m.language) && (
+                    <span className="block text-[11px] font-semibold text-yellow-400/90">
+                      {m.quality || `HD [${m.language}]`}
+                    </span>
+                  )}
                 </span>
               </Link>
             ))}
@@ -359,32 +372,37 @@ export async function Sidebar() {
 
       {counts.some((c) => c.count > 0) && (
         <>
-      <SectionTitle>Genres</SectionTitle>
-      <div className="rounded-xl bg-[#0b1035] px-4 py-2">
-        <ul className="divide-y divide-white/5">
-          {counts.filter((c) => c.count > 0).map((c) => (
-            <li key={c.id}>
-              <Link href={`/genre/${c.slug}`} className="flex items-center gap-2.5 py-2.5 text-sm text-neutral-200 transition hover:text-[#22d3ee]">
-                <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-cyan-400" aria-hidden="true" />
-                <span className="min-w-0 flex-1 truncate">{c.name}</span>
-                <span className="text-[13px] text-neutral-500">{c.count}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </div>
+          <h2 className="mb-1 mt-9 flex items-center gap-1.5 text-xl font-extrabold text-white">
+            Genres <span aria-hidden="true" className="text-sm text-neutral-400">⌄</span>
+          </h2>
+          <ul className="divide-y divide-[#1e2a6b]/70">
+            {counts.filter((c) => c.count > 0).map((c) => (
+              <li key={c.id}>
+                <Link href={`/genre/${c.slug}`} className="flex items-center gap-2.5 py-2.5 text-sm text-neutral-200 transition hover:text-[#22d3ee]">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-cyan-400" aria-hidden="true">
+                    <path d="M12.6 2.6 21.4 11.4a2 2 0 0 1 0 2.8l-7.2 7.2a2 2 0 0 1-2.8 0L2.6 12.6A2 2 0 0 1 2 11.2V4a2 2 0 0 1 2-2h7.2a2 2 0 0 1 1.4.6Z" />
+                    <circle cx="7.5" cy="7.5" r="1" fill="currentColor" />
+                  </svg>
+                  <span className="min-w-0 flex-1 truncate">{c.name}</span>
+                  <span className="text-[13px] text-neutral-500">{c.count}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
         </>
       )}
 
       {years.length > 0 && (
         <>
-          <SectionTitle>Release year</SectionTitle>
+          <h2 className="mb-4 mt-9 flex items-center gap-1.5 text-xl font-extrabold text-white">
+            Release year <span aria-hidden="true" className="text-sm text-neutral-400">⌄</span>
+          </h2>
           <div className="grid grid-cols-3 gap-2">
             {years.map((y) => (
               <Link
                 key={y}
                 href={`/search?q=${y}`}
-                className="rounded-md border border-white/10 bg-[#0b1035] py-2 text-center text-sm font-semibold text-neutral-200 transition hover:border-cyan-400 hover:text-white"
+                className="rounded-sm bg-[#0b1035] py-2 text-center text-sm font-semibold text-neutral-300 transition hover:bg-[#131a4a] hover:text-white"
               >
                 {y}
               </Link>
@@ -418,21 +436,21 @@ export function OttStrip() {
           <span className="h-6 w-1 shrink-0 bg-cyan-400" aria-hidden="true" />
           Watch by OTT
         </h2>
-        <Link href="/browse" className="shrink-0 text-[13px] font-bold uppercase tracking-wide text-blue-400 transition hover:text-blue-300">
+        <Link href="/browse" className="shrink-0 rounded-sm bg-sky-500 px-3 py-1.5 text-[11px] font-extrabold uppercase tracking-wider text-white transition hover:bg-sky-400">
           All Platforms →
         </Link>
       </div>
-      <div className="flex gap-5 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div className="flex gap-4 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {OTT_PLATFORMS.map(([name, short], i) => {
           const [a, b] = CHIP_HUES[i % CHIP_HUES.length];
           return (
             <Link
               key={name}
               href={`/search?q=${encodeURIComponent(name)}`}
-              className="group flex w-[76px] shrink-0 flex-col items-center gap-1.5"
+              className="group flex w-[92px] shrink-0 flex-col items-center gap-1.5"
             >
               <span
-                className="flex h-[72px] w-[72px] items-center justify-center rounded-full p-[2px] transition group-hover:brightness-150"
+                className="flex h-[84px] w-[84px] items-center justify-center rounded-full p-[2px] transition group-hover:brightness-150"
                 style={{ background: `linear-gradient(135deg, ${a}, ${b})` }}
               >
                 <span className="flex h-full w-full items-center justify-center rounded-full bg-[#0b1035] text-lg font-extrabold text-white">

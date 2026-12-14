@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getSettings, listCategories, listMovies } from "@/lib/store";
 import { AdSlot, MovieCard, OttStrip, SectionTitle, Sidebar, SliderCard } from "@/components/ui";
+import GenreCarousel, { CarouselSlot } from "@/components/GenreCarousel";
 
 export const dynamic = "force-dynamic";
 
@@ -27,10 +28,9 @@ export default async function HomePage() {
   }
 
   return (
-    <>
-    <OttStrip />
     <div className="grid gap-10 pb-4 lg:grid-cols-[minmax(0,1fr)_300px]">
       <div className="min-w-0">
+        <OttStrip />
         {slider.length > 0 && (
           <section className="pt-5">
             <h1 className="sr-only">{settings.siteName} — {settings.tagline}</h1>
@@ -92,17 +92,17 @@ export default async function HomePage() {
         </section>
 
         {genreSections.map((section) => (
-          <section key={section.slug}>
-            <SectionTitle href={`/genre/${section.slug}`}>{section.name}</SectionTitle>
-            <div className={GRID_5}>
-              {section.items.map((m) => <MovieCard key={m.id} movie={m} />)}
-            </div>
-          </section>
+          <GenreCarousel key={section.slug} title={section.name} href={`/genre/${section.slug}`}>
+            {section.items.map((m) => (
+              <CarouselSlot key={m.id}>
+                <MovieCard movie={m} />
+              </CarouselSlot>
+            ))}
+          </GenreCarousel>
         ))}
       </div>
 
       <Sidebar />
     </div>
-    </>
   );
 }

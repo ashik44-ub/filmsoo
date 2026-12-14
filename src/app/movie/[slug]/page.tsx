@@ -221,7 +221,7 @@ export default async function MoviePage({ params }: { params: Promise<{ slug: st
             <a className={`${shareBtn} bg-[#e60023]`} target="_blank" rel="noreferrer" aria-label="Share on Pinterest"
                href={`https://pinterest.com/pin/create/button/?url=${shareUrl}&description=${shareText}`}>P</a>
             <a className={`${shareBtn} bg-[#25d366]`} target="_blank" rel="noreferrer" aria-label="Share on WhatsApp"
-               href={`https://wa.me/?text=${shareText}%20${shareUrl}`}>✆</a>
+               href={`https://wa.me/?text=${shareText}%20${shareUrl}`}><span className="text-[11px] font-extrabold tracking-tight">WA</span></a>
             <a className={`${shareBtn} bg-[#229ed9]`} target="_blank" rel="noreferrer" aria-label="Share on Telegram"
                href={`https://t.me/share/url?url=${shareUrl}&text=${shareText}`}>✈</a>
           </div>
