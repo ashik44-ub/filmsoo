@@ -59,7 +59,7 @@ export default async function HomePage() {
         <div className="mt-6 text-center">
           <Link
             href="/browse"
-            className="inline-flex h-[42px] w-[310px] max-w-full items-center justify-center gap-2 rounded-md border border-green-200/80 bg-gradient-to-b from-[#35c759] via-[#1faa3d] to-[#0f7a28] px-6 text-[13px] font-bold uppercase tracking-[0.14em] text-white shadow-[0_0_14px_rgba(47,191,79,0.45)] transition duration-300 hover:-translate-y-0.5 hover:brightness-110 hover:shadow-[0_0_26px_rgba(47,191,79,0.8)]"
+            className="inline-flex h-[44px] min-w-[150px] w-[310px] max-w-full items-center justify-center gap-2 rounded-[6px] border border-green-200/80 bg-gradient-to-b from-[#35c759] via-[#1faa3d] to-[#0f7a28] px-6 text-[13px] font-bold uppercase tracking-[0.14em] text-white shadow-[0_0_14px_rgba(47,191,79,0.45)] transition duration-300 hover:-translate-y-0.5 hover:brightness-110 hover:shadow-[0_0_26px_rgba(47,191,79,0.8)]"
           >
             Latest Movies &amp; Series <span aria-hidden="true">➜</span>
           </Link>

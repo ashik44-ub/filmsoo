@@ -7,10 +7,10 @@ import type { OttPlatform } from "@/lib/types";
 export function OttCircle({ platform, size = 82 }: { platform: OttPlatform; size?: number }) {
   return (
     <span
-      className="flex shrink-0 items-center justify-center rounded-full p-px transition duration-300 group-hover:scale-[1.06] group-hover:brightness-150 group-hover:shadow-[0_0_18px_rgba(0,212,255,0.45)]"
+      className="ott-circle flex shrink-0 items-center justify-center rounded-full p-[3px]"
       style={{
         width: size, height: size,
-        background: "linear-gradient(135deg,rgba(233,30,156,0.55),rgba(0,212,255,0.55))",
+        background: "linear-gradient(135deg,#ff1493,#ff8a00 30%,#2ee66b 55%,#00d4ff 80%,#7a5cff)",
       }}
     >
       {platform.logoUrl ? (
@@ -58,23 +58,23 @@ export default function OttStripClient({ items }: { items: OttStripItem[] }) {
         key={expanded ? "expanded" : "collapsed"}
         className={
           expanded
-            ? "ott-expand flex flex-wrap justify-center gap-x-4 gap-y-5 pb-2 pt-2.5"
-            : "ott-strip flex gap-4 overflow-x-auto pb-2 pt-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            ? "ott-expand flex flex-wrap justify-center gap-x-5 gap-y-5 pb-2 pt-2.5"
+            : "ott-strip flex gap-5 overflow-x-auto pb-2 pt-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         }
       >
         {items.map(({ platform: p, count }) => (
           <Link
             key={p.id}
             href={`/ott/${p.slug}`}
-            className="group flex w-[90px] shrink-0 flex-col items-center gap-1.5"
+            className="ott-link group flex w-[92px] shrink-0 flex-col items-center gap-1.5"
           >
             <span className="relative">
               <OttCircle platform={p} />
-              <span className="absolute -right-1.5 -top-1 min-w-[24px] rounded-full bg-red-600 px-1.5 py-px text-center text-[11px] font-extrabold leading-tight text-white shadow">
+              <span className="absolute -right-1.5 -top-1 flex h-[22px] min-w-[22px] items-center justify-center rounded-full bg-red-600 px-1.5 text-center text-[11px] font-extrabold leading-none text-white shadow">
                 {count}
               </span>
             </span>
-            <span className="w-full truncate text-center text-xs font-semibold text-neutral-200 group-hover:text-white">
+            <span className="w-full truncate text-center text-[13px] font-semibold text-neutral-200 group-hover:text-white">
               {p.name}
             </span>
           </Link>

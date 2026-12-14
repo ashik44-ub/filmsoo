@@ -59,11 +59,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <div dangerouslySetInnerHTML={{ __html: settings.analyticsCode }} />
         )}
         {settings.adPopunder?.trim() && (
-          <div dangerouslySetInnerHTML={{ __html: settings.adPopunder }} />
+          <div className="ad-inject" dangerouslySetInnerHTML={{ __html: settings.adPopunder }} />
         )}
         <BackToTop />
         {settings.adSocialBar?.trim() && (
-          <div dangerouslySetInnerHTML={{ __html: settings.adSocialBar }} />
+          <div className="ad-inject" dangerouslySetInnerHTML={{ __html: settings.adSocialBar }} />
         )}
       </body>
     </html>

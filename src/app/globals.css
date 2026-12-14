@@ -29,11 +29,11 @@ body {
    (reference layout). Detail pages switch the whole panel to black. */
 .page-panel {
   background:
-    radial-gradient(1000px 560px at 50% -120px, rgba(20, 42, 120, 0.5) 0%, rgba(20, 42, 120, 0) 68%),
-    linear-gradient(180deg, #071040 0%, var(--bg) 420px, #03061f 100%);
+    radial-gradient(1100px 700px at 50% 0%, rgba(23, 52, 150, 0.55) 0%, rgba(23, 52, 150, 0) 70%),
+    linear-gradient(90deg, #02041a 0%, #071040 18%, #0a1a5e 50%, #071040 82%, #02041a 100%);
   background-color: var(--bg);
 }
-.page-panel:has(.detail-page) { background: #141414; }
+.page-panel:has(.detail-page) { background: #0a0a0a; }
 
 /* ---- poster grids (browse / genre / search) ---- */
 .poster-grid {
@@ -75,6 +75,7 @@ body {
 .card div.poster { display: flex; }
 .badge {
   position: absolute;
+  pointer-events: none;
   z-index: 10;
   font-size: 11px;
   font-weight: 800;
@@ -115,15 +116,24 @@ label.field { display: block; font-size: 13px; color: var(--muted); margin-botto
 }
 .chip:hover { border-color: var(--cyan); }
 
-/* Category pill with gradient border (hue set inline per chip) */
+/* Category chip: thick rainbow gradient border, near-black fill */
 .chip-nav {
   display: inline-flex; align-items: center; justify-content: center;
-  min-height: 32px; padding: 5px 11px; border-radius: 999px;
-  border: 2px solid transparent;
-  color: #fff; font-size: 13px; font-weight: 600; white-space: nowrap;
-  transition: filter 0.25s ease;
+  height: 36px; padding: 8px 16px; border-radius: 999px;
+  border: 3px solid transparent;
+  background:
+    linear-gradient(#050510, #050510) padding-box,
+    linear-gradient(90deg, #ff1493, #ff8a00, #ffe600, #2ee66b, #00d4ff, #7a5cff, #ff1493) border-box;
+  color: #fff; font-size: 14px; font-weight: 600; white-space: nowrap;
+  transition: filter 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
 }
-.chip-nav:hover { filter: brightness(1.6); }
+.chip-nav:hover {
+  background:
+    linear-gradient(#23234d, #23234d) padding-box,
+    linear-gradient(90deg, #ff4db8, #ffaa33, #fff04d, #5cff96, #4de3ff, #a58cff, #ff4db8) border-box;
+  filter: brightness(1.35);
+  box-shadow: 0 0 14px rgba(0, 212, 255, 0.45);
+}
 
 .ad-slot {
   margin: 16px auto; text-align: center; overflow: hidden;
@@ -217,6 +227,65 @@ table.dl td { border: 1px solid var(--line); padding: 12px; background: var(--pa
 }
 .dl-btn:hover { filter: brightness(1.25); }
 .dl-btn:hover::before { width: 16px; height: 16px; }
+
+/* ---- explicit hover rules (do not rely on Tailwind group-hover) ---- */
+/* Movie card play button */
+.card .card-play {
+  opacity: 0; transform: scale(0.75);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+.card:hover .card-play, .card:focus-visible .card-play {
+  opacity: 1; transform: scale(1);
+}
+/* Genre / platform pills on detail */
+.genre-pill { transition: background-color 0.25s ease, filter 0.25s ease; }
+.genre-pill:hover { background-color: #41c5b2 !important; filter: brightness(1.1); }
+/* Detail poster */
+.detail-poster {
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  cursor: pointer;
+}
+.detail-poster:hover {
+  transform: scale(1.03);
+  box-shadow: 0 10px 34px rgba(253, 26, 27, 0.35), 0 10px 34px rgba(34, 162, 255, 0.35);
+}
+/* Watch Online play button: flat bright cyan at rest */
+.watch-play {
+  background: #00ffe7; color: #000;
+  transition: transform 0.25s ease, filter 0.25s ease;
+  cursor: pointer;
+}
+.watch-play:hover { transform: scale(1.08); filter: brightness(1.1); }
+/* Sidebar Popular cards */
+.popular-card .popular-img { transition: transform 0.35s ease; }
+.popular-card:hover .popular-img { transform: scale(1.06); }
+.popular-card .popular-title { transition: color 0.25s ease; }
+.popular-card:hover .popular-title { color: #22d3ee; }
+/* Hero slider card */
+.slider-card .slider-img { transition: transform 0.4s ease; }
+.slider-card:hover .slider-img { transform: scale(1.05); }
+.slider-card .slider-play { opacity: 0; transition: opacity 0.2s ease; }
+.slider-card:hover .slider-play { opacity: 1; }
+/* OTT circles */
+.ott-link .ott-circle { transition: transform 0.3s ease, filter 0.3s ease, box-shadow 0.3s ease; }
+.ott-link:hover .ott-circle {
+  transform: scale(1.06);
+  filter: brightness(1.25);
+  box-shadow: 0 0 20px rgba(0, 212, 255, 0.55), 0 0 14px rgba(255, 20, 147, 0.4);
+}
+/* Similar titles posters */
+.similar-item .similar-img { transition: transform 0.3s ease; }
+.similar-item:hover .similar-img { transform: scale(1.07); }
+/* Nav labels + dropdown (explicit, mirrors Tailwind group-hover) */
+.nav-drop:hover .nav-drop-label { color: #60a5fa; }
+.nav-drop:hover .nav-drop-menu {
+  visibility: visible; opacity: 1; transform: translateY(0);
+}
+/* Ad script wrappers must never blanket the page and eat hovers:
+   the wrapper itself is inert; injected ad elements keep their own
+   fixed positioning/click handling. */
+.ad-inject { position: static; height: 0; overflow: visible; }
+.ad-slot { position: relative; z-index: 1; }
 
 /* Respect reduced-motion: kill CSS animations/transitions
    (JS autoplay checks the same media query separately). */

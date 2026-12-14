@@ -2,8 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getMovieBySlug, getSettings, incrementViews, getOttPlatformBySlug, listCategories, listMovies } from "@/lib/store";
-import { fmtViews } from "@/lib/types";
-import { AdSlot, EyeIcon, PosterArt, Sidebar, isPlaceholderArt } from "@/components/ui";
+import { AdSlot, PosterArt, Sidebar, isPlaceholderArt } from "@/components/ui";
 import { siteUrl } from "@/lib/site";
 import SimilarCarousel from "@/components/SimilarCarousel";
 
@@ -39,17 +38,39 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   };
 }
 
-function PanelHeading({ children }: { children: React.ReactNode }) {
+/** Watch Online heading: black pill, gradient border, cyan play disc,
+ *  yellow serif text, cyan/yellow side lines. */
+function WatchHeading() {
   return (
     <div className="flex items-center gap-4">
-      <span className="h-px flex-1 bg-gradient-to-r from-transparent to-cyan-400" aria-hidden="true" />
-      <h2 className="heading-glow rounded-full border border-yellow-400/70 px-6 py-2 text-center font-serif text-xl font-bold text-yellow-400">
-        {children}
+      <span className="h-px flex-1 bg-gradient-to-r from-transparent to-[#01e5d0]" aria-hidden="true" />
+      <h2
+        className="flex h-[44px] w-[210px] items-center justify-center gap-2.5 rounded-[8px] border-2 border-transparent font-serif text-[22px] font-bold text-yellow-400"
+        style={{
+          background:
+            "linear-gradient(#000,#000) padding-box, linear-gradient(90deg,#01e5d0,#ffe600) border-box",
+        }}
+      >
+        <span aria-hidden="true" className="flex h-[26px] w-[26px] items-center justify-center rounded-full bg-[#01e5d0]">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="#000" aria-hidden="true" className="ml-0.5"><path d="M6 4.5v15l13-7.5Z" /></svg>
+        </span>
+        Watch Online
       </h2>
       <span className="h-px flex-1 bg-gradient-to-l from-transparent to-yellow-400" aria-hidden="true" />
     </div>
   );
 }
+
+function CameraIcon() {
+  return (
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#e5e5e5" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+      <circle cx="12" cy="13" r="4" />
+    </svg>
+  );
+}
+
+const SHOT_COLOURS = ["#ff2a2a", "#ff8a00", "#ffd400", "#2ee66b", "#00d4ff", "#4d7cff", "#b04dff", "#ff2a9c", "#ff2a2a", "#ff8a00"];
 
 export default async function MoviePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -82,87 +103,107 @@ export default async function MoviePage({ params }: { params: Promise<{ slug: st
     : [movie.backdrop, movie.poster].filter((u) => u && !isPlaceholderArt(u))
   ).slice(0, 8);
 
-  const shareBtn =
-    "flex h-9 w-9 items-center justify-center text-[13px] font-extrabold text-white transition hover:brightness-125";
-
   return (
-    <div className="detail-page -mx-4 bg-[#141414] px-4 pb-6">
-      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_300px]">
-        <article className="min-w-0 pt-5">
-          {/* Title panel */}
-          <div className="rounded-2xl bg-gradient-to-br from-[#0f2e35] via-[#10222e] to-[#0b1035] p-5 sm:p-7">
+    <div className="detail-page -mx-4 bg-[#0a0a0a] px-4 pb-6">
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_301px]">
+        <article className="min-w-0 pt-3">
+          {/* Title panel: flush, subtle dark slate + teal bloom top-right */}
+          <div
+            className="rounded-[18px] p-[25px]"
+            style={{
+              background:
+                "radial-gradient(560px 300px at 92% -60px, #1c3a3c 0%, rgba(28,58,60,0) 70%), linear-gradient(135deg,#131926 0%,#12161d 55%,#10141c 100%)",
+            }}
+          >
             <div className="flex flex-col gap-6 sm:flex-row">
-              <div className="mx-auto w-[190px] shrink-0 rounded-xl bg-gradient-to-br from-red-600 via-fuchsia-600 to-blue-600 p-[2px] sm:mx-0">
+              <div
+                className="detail-poster mx-auto h-[280px] w-[190px] shrink-0 rounded-[12px] p-[2px] sm:mx-0"
+                style={{
+                  background:
+                    "linear-gradient(135deg,#fd1a1b 0%,#fd1a1b 42%,#22a2ff 58%,#22a2ff 100%)",
+                }}
+              >
                 <PosterArt
                   src={poster}
                   title={movie.title}
                   eager
-                  className="aspect-[2/3] w-full rounded-[10px] object-cover"
+                  className="h-full w-full rounded-[10px] object-cover"
                 />
               </div>
               <div className="min-w-0 flex-1">
-                <h1 className="text-[27px] font-extrabold leading-tight text-white">{movie.title}</h1>
-                <span className="mt-3 block h-1 w-16 rounded bg-teal-400" aria-hidden="true" />
-                <div className="mt-4 flex flex-wrap items-center gap-2.5 text-sm">
-                  <span className="rounded-full border border-teal-400/70 bg-transparent px-3.5 py-1 font-semibold text-teal-200">
+                <h1 className="text-[28px] font-extrabold leading-tight tracking-tight text-white">{movie.title}</h1>
+                <span className="mt-3 block h-[3px] w-[55px] rounded bg-[#41c5b2]" aria-hidden="true" />
+                <div className="mt-4">
+                  <span className="inline-flex h-[28px] items-center rounded-[6px] bg-gradient-to-r from-[#0f3d3a] to-[#14532d] px-3 text-[12px] font-semibold text-white">
                     Release Date: {movie.year}
                   </span>
-                  {movie.rating > 0 && <span className="font-bold text-yellow-400">★ {movie.rating.toFixed(1)}</span>}
-                  {movie.duration && <span className="text-neutral-300">⏱ {movie.duration}</span>}
-                  {movie.quality && <span className="font-semibold text-neutral-300">{movie.quality}</span>}
-                  <span className="inline-flex items-center gap-1 text-neutral-400"><EyeIcon /> {fmtViews(movie.views)} views</span>
                 </div>
                 {(movie.categories.length > 0 || platform) && (
                   <div className="mt-4 flex flex-wrap gap-2">
                     {platform && (
                       <Link
                         href={`/ott/${platform.slug}`}
-                        className="rounded-full border px-3.5 py-1 text-xs font-bold text-white transition duration-300 hover:!bg-teal-600/60 hover:brightness-125"
-                        style={{ borderColor: platform.color, background: `${platform.color}33` }}
+                        className="genre-pill inline-flex h-[28px] items-center rounded-full bg-[#a32323] px-3.5 text-[13px] font-semibold text-white"
                       >
-                        📺 {platform.name}
+                        {platform.name}
                       </Link>
                     )}
                     {movie.categories.map((c) => (
                       <Link
                         key={c}
                         href={`/genre/${c}`}
-                        className="rounded-full bg-[#8b0000] px-3.5 py-1 text-xs font-bold text-white transition duration-300 hover:bg-teal-600"
+                        className="genre-pill inline-flex h-[28px] items-center rounded-full bg-[#a32323] px-3.5 text-[13px] font-semibold text-white"
                       >
                         {catName(c)}
                       </Link>
                     ))}
                   </div>
                 )}
-                {movie.synopsis && (
-                  <>
-                    <h2 className="mt-6 font-bold text-white">Storyline</h2>
-                    <p className="mt-1.5 text-sm leading-relaxed text-neutral-300">{movie.synopsis}</p>
-                  </>
-                )}
-                {movie.director && (
-                  <p className="mt-4 text-sm text-neutral-300"><b className="text-white">Director:</b> {movie.director}</p>
-                )}
-                {movie.cast && (
-                  <p className="mt-1 text-sm text-neutral-300"><b className="text-white">Cast:</b> {movie.cast}</p>
-                )}
               </div>
             </div>
           </div>
 
-          {/* Info / Links tabs below the hero card, bottom-left */}
-          <div className="mt-4 flex items-center gap-5 text-[15px] font-semibold">
-            <span className="rounded-md bg-blue-600 px-5 py-1.5 text-white">Info</span>
-            <a href="#download-links" className="text-neutral-300 transition hover:text-white">Links</a>
+          {/* Info / Links tabs */}
+          <div className="mt-4 flex items-center gap-5">
+            <span className="flex h-[32px] w-[64px] items-center justify-center rounded-[4px] bg-[#3b80d8] text-[14px] font-semibold text-white">Info</span>
+            <a href="#download-links" className="text-[14px] font-medium text-neutral-400 transition hover:text-white">Links</a>
           </div>
+
+          {/* Storyline block (Info area, below tabs) */}
+          {(movie.synopsis || movie.director || movie.cast) && (
+            <div className="mt-5">
+              {movie.synopsis && (
+                <>
+                  <h2 className="font-bold text-white">Storyline</h2>
+                  <p className="mt-1.5 text-sm leading-relaxed text-neutral-300">{movie.synopsis}</p>
+                </>
+              )}
+              {movie.director && (
+                <p className="mt-4 text-sm text-neutral-300"><b className="text-white">Director:</b> {movie.director}</p>
+              )}
+              {movie.cast && (
+                <p className="mt-1 text-sm text-neutral-300"><b className="text-white">Cast:</b> {movie.cast}</p>
+              )}
+              {(movie.rating > 0 || movie.duration || movie.quality) && (
+                <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm text-neutral-400">
+                  {movie.rating > 0 && <span className="font-bold text-yellow-400">★ {movie.rating.toFixed(1)}</span>}
+                  {movie.duration && <span>{movie.duration}</span>}
+                  {movie.quality && <span className="font-semibold text-neutral-300">{movie.quality}</span>}
+                </p>
+              )}
+            </div>
+          )}
 
           <AdSlot code={settings.adDetailBanner} />
 
           {/* Watch Online */}
-          <section className="fade-slide-in mt-8 rounded-2xl bg-gradient-to-r from-cyan-400 via-teal-300 to-yellow-400 p-px">
-            <div className="rounded-2xl bg-black p-5 sm:p-6">
-              <PanelHeading>▶ Watch Online</PanelHeading>
-              <div className="relative mt-5 aspect-video w-full overflow-hidden rounded-xl bg-neutral-950">
+          <section
+            className="fade-slide-in mt-8 rounded-[12px] p-px"
+            style={{ background: "linear-gradient(90deg,#01e5d0,#ffe600)" }}
+          >
+            <div className="rounded-[12px] bg-black p-4">
+              <WatchHeading />
+              <div className="relative mt-4 aspect-video w-full overflow-hidden rounded-[8px] bg-neutral-950">
                 {movie.watchUrl ? (
                   <iframe
                     src={movie.watchUrl}
@@ -180,8 +221,8 @@ export default async function MoviePage({ params }: { params: Promise<{ slug: st
                       className="ken-burns h-full w-full object-cover opacity-70"
                     />
                     <span className="absolute inset-0 flex items-center justify-center">
-                      <span className="play-pulse flex h-20 w-20 cursor-pointer items-center justify-center rounded-full bg-cyan-500 text-3xl text-white">
-                        ▶
+                      <span className="watch-play flex h-[68px] w-[68px] items-center justify-center rounded-full">
+                        <svg width="26" height="26" viewBox="0 0 24 24" fill="#000" aria-hidden="true" className="ml-1"><path d="M6 4.5v15l13-7.5Z" /></svg>
                       </span>
                     </span>
                   </>
@@ -190,18 +231,23 @@ export default async function MoviePage({ params }: { params: Promise<{ slug: st
             </div>
           </section>
 
-
           {shotImages.length > 0 && (
             <section className="mt-10">
-              <div className="flex items-center gap-4">
-                <span className="h-px flex-1 bg-gradient-to-r from-transparent to-cyan-400" aria-hidden="true" />
-                <h2 className="flex items-center gap-2.5 rounded-full border border-white/25 bg-black px-6 py-2 text-center font-serif text-xl font-bold tracking-wide">
-                  <span aria-hidden="true">📷</span>
-                  <span><span className="text-[#ff2a2a]">S</span><span className="text-[#ff8a00]">C</span><span className="text-[#ffd400]">R</span><span className="text-[#2ee66b]">E</span><span className="text-[#00d4ff]">E</span><span className="text-[#4d7cff]">N</span><span className="text-[#b04dff]">S</span><span className="text-[#ff2a9c]">H</span><span className="text-[#ff2a2a]">O</span><span className="text-[#ff8a00]">T</span></span>
-                  <span aria-hidden="true">📷</span>
-                </h2>
-                <span className="h-px flex-1 bg-gradient-to-l from-transparent to-yellow-400" aria-hidden="true" />
-              </div>
+              <h2
+                className="mx-auto flex h-[52px] w-full max-w-[380px] items-center justify-center gap-3 rounded-full border-[3px] border-transparent bg-black font-serif text-[22px] font-bold"
+                style={{
+                  background:
+                    "linear-gradient(#000,#000) padding-box, linear-gradient(90deg,#ff2a2a,#ff8a00,#ffd400,#2ee66b,#00d4ff,#4d7cff,#b04dff,#ff2a9c) border-box",
+                }}
+              >
+                <CameraIcon />
+                <span aria-label="Screenshot" className="tracking-[0.18em]">
+                  {"SCREENSHOT".split("").map((ch, i) => (
+                    <span key={i} aria-hidden="true" style={{ color: SHOT_COLOURS[i] }}>{ch}</span>
+                  ))}
+                </span>
+                <CameraIcon />
+              </h2>
               <div className="mt-5 grid w-full grid-cols-2 gap-2.5 sm:grid-cols-3">
                 {shotImages.map((src, i) => (
                   // eslint-disable-next-line @next/next/no-img-element
@@ -225,8 +271,8 @@ export default async function MoviePage({ params }: { params: Promise<{ slug: st
 
           {trailer && (
             <section className="mt-8">
-              <PanelHeading>Trailer</PanelHeading>
-              <div className="mt-5 aspect-video w-full overflow-hidden rounded-xl border border-white/10 bg-black">
+              <h2 className="text-center font-serif text-xl font-bold text-yellow-400">Trailer</h2>
+              <div className="mt-4 aspect-video w-full overflow-hidden rounded-[8px] border border-white/10 bg-black">
                 <iframe src={trailer} className="h-full w-full" allowFullScreen allow="autoplay; encrypted-media" title={`${movie.title} trailer`} />
               </div>
             </section>
@@ -234,7 +280,11 @@ export default async function MoviePage({ params }: { params: Promise<{ slug: st
 
           {/* Download links */}
           <section className="mt-10" id="download-links">
-            <PanelHeading>↓ Download Links ↓</PanelHeading>
+            <h2 className="text-center text-[20px] font-bold text-white">
+              <span aria-hidden="true" className="mr-2 text-white">↓</span>
+              Download Links
+              <span aria-hidden="true" className="ml-2 text-red-500">↓</span>
+            </h2>
             {movie.downloads.length === 0 ? (
               <p className="mt-5 rounded-xl border border-white/10 bg-neutral-950 p-6 text-center text-neutral-400">
                 Download links coming soon.
@@ -255,12 +305,12 @@ export default async function MoviePage({ params }: { params: Promise<{ slug: st
                         href={d.url}
                         target="_blank"
                         rel="noreferrer nofollow"
-                        className="dl-btn mt-3 inline-flex h-9 w-[155px] items-center justify-center rounded-md bg-[#c80028] font-bold text-white"
+                        className="dl-btn mt-3 inline-flex h-[38px] w-[155px] items-center justify-center rounded-[8px] bg-[#c80028] font-bold text-white"
                       >
                         Download Now
                       </a>
                     ) : (
-                      <span className="mt-3 inline-block rounded-md bg-neutral-800 px-5 py-2 text-sm font-semibold text-neutral-300">
+                      <span className="mt-3 inline-flex h-[38px] w-[155px] items-center justify-center rounded-[8px] bg-[#c80028] font-bold text-white">
                         Uploading Soon
                       </span>
                     )}
@@ -271,39 +321,44 @@ export default async function MoviePage({ params }: { params: Promise<{ slug: st
           </section>
 
           {/* Share */}
-          <div className="mt-8 flex flex-wrap items-center gap-2">
-            <span className="mr-1 text-sm font-semibold text-neutral-300">Shared 0</span>
-            <a className="flex h-9 items-center gap-2 bg-[#1877f2] px-4 text-sm font-bold text-white transition hover:brightness-125" target="_blank" rel="noreferrer" aria-label="Share on Facebook"
+          <div className="mt-8 flex flex-wrap items-center gap-1.5">
+            <span className="mr-1 text-[12px] font-medium text-neutral-400">Shared 0</span>
+            <a className="flex h-[24px] items-center gap-1.5 rounded-[3px] bg-[#1877f2] px-2.5 text-[12px] font-bold text-white transition hover:brightness-125" target="_blank" rel="noreferrer" aria-label="Share on Facebook"
                href={`https://www.facebook.com/sharer/sharer.php?u=${shareUrl}`}>
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 8.5V6.8c0-.8.5-1 1-1h2.5V2.5H14c-2.9 0-4 2.1-4 4v2H7.5V12H10v9.5h4V12h2.7l.4-3.5H14Z" /></svg>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 8.5V6.8c0-.8.5-1 1-1h2.5V2.5H14c-2.9 0-4 2.1-4 4v2H7.5V12H10v9.5h4V12h2.7l.4-3.5H14Z" /></svg>
               Facebook
             </a>
-            <a className="flex h-9 items-center gap-2 bg-[#1da1f2] px-4 text-sm font-bold text-white transition hover:brightness-125" target="_blank" rel="noreferrer" aria-label="Share on Twitter"
+            <a className="flex h-[24px] items-center gap-1.5 rounded-[3px] bg-[#1da1f2] px-2.5 text-[12px] font-bold text-white transition hover:brightness-125" target="_blank" rel="noreferrer" aria-label="Share on Twitter"
                href={`https://twitter.com/intent/tweet?url=${shareUrl}&text=${shareText}`}>
-              <span aria-hidden="true">𝕏</span> Twitter
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.9 2H22l-6.8 7.8L23.3 22h-6.3l-4.9-6.4L6.5 22H3.3l7.3-8.3L1 2h6.5l4.4 5.9L18.9 2Zm-1.1 18h1.7L7.6 3.8H5.7L17.8 20Z" /></svg>
+              Twitter
             </a>
-            <a className={`${shareBtn} bg-[#e60023]`} target="_blank" rel="noreferrer" aria-label="Share on Pinterest"
-               href={`https://pinterest.com/pin/create/button/?url=${shareUrl}&description=${shareText}`}>P</a>
-            <a className={`${shareBtn} bg-[#25d366]`} target="_blank" rel="noreferrer" aria-label="Share on WhatsApp"
-               href={`https://wa.me/?text=${shareText}%20${shareUrl}`}><span className="text-[11px] font-extrabold tracking-tight">WA</span></a>
+            <a className="flex h-[24px] w-[24px] items-center justify-center rounded-[3px] bg-[#e60023] text-white transition hover:brightness-125" target="_blank" rel="noreferrer" aria-label="Share on Pinterest"
+               href={`https://pinterest.com/pin/create/button/?url=${shareUrl}&description=${shareText}`}>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.6 19.3c-.1-.8-.2-2 0-2.9l1.2-5s-.3-.6-.3-1.5c0-1.4.8-2.4 1.8-2.4.9 0 1.3.6 1.3 1.4 0 .9-.6 2.2-.9 3.4-.2 1 .5 1.9 1.6 1.9 1.9 0 3.3-2 3.3-4.9 0-2.5-1.8-4.3-4.4-4.3a4.6 4.6 0 0 0-4.8 4.6c0 .9.4 1.9.8 2.4.1.1.1.2.1.3l-.3 1.2c0 .2-.2.2-.4.1-1.2-.6-2-2.3-2-3.8 0-3.1 2.2-5.9 6.5-5.9 3.4 0 6 2.4 6 5.7 0 3.4-2.1 6.1-5.1 6.1-1 0-1.9-.5-2.3-1.1l-.6 2.4c-.2.9-.8 2-1.2 2.6A10 10 0 1 0 12 2Z" /></svg>
+            </a>
+            <a className="flex h-[24px] w-[24px] items-center justify-center rounded-[3px] bg-[#25d366] text-white transition hover:brightness-125" target="_blank" rel="noreferrer" aria-label="Share on WhatsApp"
+               href={`https://wa.me/?text=${shareText}%20${shareUrl}`}>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.2Z" /></svg>
+            </a>
           </div>
 
           {similar.length > 0 && (
             <section className="mt-10">
-              <h2 className="text-[17px] font-semibold text-white">Similar Titles</h2>
+              <h2 className="text-[16px] font-bold text-white">Similar titles</h2>
               <SimilarCarousel>
                 {similar.map((m) => (
                   <Link
                     key={m.id}
                     href={`/movie/${m.slug}`}
-                    className="group block w-[calc((100%-24px)/3)] shrink-0 overflow-hidden sm:w-[calc((100%-60px)/6)]"
+                    className="similar-item group block w-[112px] shrink-0 overflow-hidden"
                     title={m.title}
                   >
                     <PosterArt
                       src={m.poster}
                       title={m.title}
                       showTitle={false}
-                      className="aspect-[2/3] w-full object-cover transition duration-300 group-hover:scale-105"
+                      className="similar-img h-[168px] w-[112px] object-cover"
                     />
                   </Link>
                 ))}
@@ -311,17 +366,17 @@ export default async function MoviePage({ params }: { params: Promise<{ slug: st
             </section>
           )}
 
-          <nav className="mt-6 text-[13px] text-white" aria-label="Breadcrumb">
-            <Link href="/" className="transition hover:text-cyan-400">Home</Link>
+          <nav className="mt-8 bg-[#111111] px-4 py-3 text-[12px] text-neutral-400" aria-label="Breadcrumb">
+            <Link href="/" className="transition hover:text-white">Home</Link>
             {" ➜ "}
             <Link
               href={movie.type === "series" ? "/browse?type=series" : "/browse?type=movie"}
-              className="transition hover:text-cyan-400"
+              className="transition hover:text-white"
             >
               {movie.type === "series" ? "TV Shows" : "Movies"}
             </Link>
             {" ➜ "}
-            <span>{movie.title}</span>
+            <span className="text-neutral-300">{movie.title}</span>
           </nav>
         </article>
 
