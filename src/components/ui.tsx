@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Category, Movie, OttPlatform, Settings } from "@/lib/types";
 import { fmtViews } from "@/lib/types";
 import { getSettings, listCategories, listMovies, listOttPlatforms, listPages } from "@/lib/store";
+import OttStripClient from "@/components/OttStripClient";
 
 /** Relative time for card footers, e.g. "2 days ago". */
 export function relTime(ts: number): string {
@@ -465,65 +466,15 @@ export async function Sidebar({ popularOnly = false }: { popularOnly?: boolean }
   );
 }
 
-/** Circular OTT badge: logo image if set, else short-text letter, gradient ring. */
-export function OttCircle({ platform, size = 82 }: { platform: OttPlatform; size?: number }) {
-  return (
-    <span
-      className="flex shrink-0 items-center justify-center rounded-full p-px transition group-hover:brightness-150"
-      style={{
-        width: size, height: size,
-        background: "linear-gradient(135deg,rgba(233,30,156,0.55),rgba(0,212,255,0.55))",
-      }}
-    >
-      {platform.logoUrl ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={platform.logoUrl} alt={platform.name} className="h-full w-full rounded-full object-cover" loading="lazy" />
-      ) : (
-        <span className="flex h-full w-full items-center justify-center rounded-full bg-[#070b1f] text-lg font-extrabold text-white">
-          {platform.shortText}
-        </span>
-      )}
-    </span>
-  );
-}
+export { OttCircle } from "@/components/OttStripClient";
 
-/** "WATCH BY OTT" circular platform strip, driven by Admin → OTT Platforms. */
+/** "WATCH BY OTT" strip (server data → client expand/collapse), Admin → OTT Platforms. */
 export async function OttStrip() {
   const platforms = await listOttPlatforms({ visibleOnly: true });
   if (platforms.length === 0) return null;
   const counts = await Promise.all(
     platforms.map(async (p) => (await listMovies({ publishedOnly: true, platform: p.slug, limit: 1 })).total)
   );
-  return (
-    <section className="pt-5">
-      <div className="mb-4 flex items-center justify-between gap-3">
-        <h2 className="flex items-center gap-2 text-[13px] font-bold uppercase tracking-wide text-white">
-          <span className="h-4 w-[3px] shrink-0 bg-cyan-400" aria-hidden="true" />
-          Watch by OTT
-        </h2>
-        <Link href="/ott" className="flex h-5 shrink-0 items-center rounded-sm bg-[#4da3e8] px-2 text-[10px] font-extrabold uppercase tracking-wider text-white transition hover:brightness-110">
-          All Platforms →
-        </Link>
-      </div>
-      <div className="ott-strip flex gap-4 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {platforms.map((p, i) => (
-          <Link
-            key={p.id}
-            href={`/ott/${p.slug}`}
-            className="group flex w-[90px] shrink-0 flex-col items-center gap-1.5"
-          >
-            <span className="relative">
-              <OttCircle platform={p} />
-              <span className="absolute -right-1.5 -top-1 min-w-[24px] rounded-full bg-red-600 px-1.5 py-px text-center text-[11px] font-extrabold leading-tight text-white shadow">
-                {counts[i]}
-              </span>
-            </span>
-            <span className="w-full truncate text-center text-xs font-semibold text-neutral-200 group-hover:text-white">
-              {p.name}
-            </span>
-          </Link>
-        ))}
-      </div>
-    </section>
-  );
+  const items = platforms.map((platform, i) => ({ platform, count: counts[i] }));
+  return <OttStripClient items={items} />;
 }

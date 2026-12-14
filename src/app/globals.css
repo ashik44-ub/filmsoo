@@ -152,3 +152,10 @@ table.dl td { border: 1px solid var(--line); padding: 12px; background: var(--pa
 .similar-scroll::-webkit-scrollbar { height: 8px; }
 .similar-scroll::-webkit-scrollbar-track { background: #1a1a1a; }
 .similar-scroll::-webkit-scrollbar-thumb { background: #1e7bff; border-radius: 4px; }
+
+/* OTT strip expand-in-place animation */
+@keyframes ott-expand-in {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.ott-expand { animation: ott-expand-in 0.25s ease both; }
