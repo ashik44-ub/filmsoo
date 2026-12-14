@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getSettings } from "@/lib/store";
 import { listCategories, listMovies } from "@/lib/store";
-import { MovieCard, Pagination, SectionTitle } from "@/components/ui";
+import { MovieCard, Pagination, SectionTitle, SiteCategoryNav } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
 
@@ -60,6 +60,7 @@ export default async function BrowsePage({
 
   return (
     <div className="pb-4">
+      <SiteCategoryNav />
       <SectionTitle>{title}</SectionTitle>
       <div className="mb-4 flex flex-wrap gap-2 text-sm">
         <Link className="chip" href="/browse">All</Link>

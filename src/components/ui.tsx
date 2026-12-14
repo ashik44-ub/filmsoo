@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Category, Movie, OttPlatform, Settings } from "@/lib/types";
 import { fmtViews } from "@/lib/types";
-import { listCategories, listMovies, listOttPlatforms } from "@/lib/store";
+import { getSettings, listCategories, listMovies, listOttPlatforms, listPages } from "@/lib/store";
 
 /** Relative time for card footers, e.g. "2 days ago". */
 export function relTime(ts: number): string {
@@ -19,6 +19,37 @@ export function relTime(ts: number): string {
   if (days < 365) return `${months} month${months === 1 ? "" : "s"} ago`;
   const years = Math.floor(days / 365);
   return `${years} year${years === 1 ? "" : "s"} ago`;
+}
+
+
+/** Small inline SVG icons (reference-style, no emoji glyphs). */
+export function EyeIcon({ size = 13 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12Z" /><circle cx="12" cy="12" r="3" />
+    </svg>
+  );
+}
+export function ClockIcon({ size = 13 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" />
+    </svg>
+  );
+}
+function PlaneIcon() {
+  return (
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M21.9 3.3 2.7 10.6c-.9.35-.87 1.62.05 1.93l4.7 1.58 1.8 5.62c.24.74 1.17.98 1.74.45l2.48-2.3 4.66 3.4c.7.51 1.7.13 1.9-.71l2.5-15.6c.16-1-.83-1.85-1.63-1.67ZM8.6 13.1l11-6.9-9.3 8.4-.4 3.4-1.3-4.9Z" />
+    </svg>
+  );
+}
+function FacebookIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M14 8.5V6.8c0-.8.5-1 1-1h2.5V2.5H14c-2.9 0-4 2.1-4 4v2H7.5V12H10v9.5h4V12h2.7l.4-3.5H14Z" />
+    </svg>
+  );
 }
 
 /** Two-tone logo: split at the second capital (Movie|Peak) or halfway. */
@@ -86,14 +117,6 @@ export function PosterArt({
   );
 }
 
-const CHIP_HUES: [string, string][] = [
-  ["#a855f7", "#6366f1"],
-  ["#22d3ee", "#2563eb"],
-  ["#22c55e", "#14b8a6"],
-  ["#ec4899", "#f43f5e"],
-  ["#f59e0b", "#ef4444"],
-  ["#38bdf8", "#a855f7"],
-];
 
 export function Header({ settings, howToHref = "/page/about" }: { settings: Settings; howToHref?: string }) {
   const navLink = "text-[15px] font-medium text-[#cbd5e1] transition hover:text-white";
@@ -152,46 +175,44 @@ export function CategoryNav({
   const requestPage = pages.some((p) => p.slug === "contact") ? "/page/contact" : null;
   return (
     <div className="pb-1 pt-4">
-      <div className="flex flex-wrap items-center justify-center gap-2 lg:flex-nowrap lg:justify-between lg:gap-1.5 lg:pb-1">
-        {nav.map((c, i) => {
-          const [a, b] = CHIP_HUES[i % CHIP_HUES.length];
-          return (
-            <Link
-              key={c.id}
-              href={`/genre/${c.slug}`}
-              className="chip-nav shrink-0"
-              style={{
-                background: `linear-gradient(#0b1035,#0b1035) padding-box, linear-gradient(90deg, ${a}, ${b}) border-box`,
-              }}
-            >
-              {chipLabel(c.name)}
-            </Link>
-          );
-        })}
+      <div className="flex flex-wrap items-center justify-center gap-1.5 lg:flex-nowrap lg:justify-between lg:gap-1 lg:pb-1">
+        {nav.map((c) => (
+          <Link
+            key={c.id}
+            href={`/genre/${c.slug}`}
+            className="chip-nav shrink-0"
+            style={{
+              background:
+                "linear-gradient(#000,#000) padding-box, linear-gradient(90deg,#e91e9c,#00d4ff 55%,#2ee66b) border-box",
+            }}
+          >
+            {chipLabel(c.name)}
+          </Link>
+        ))}
       </div>
       <div className="mt-2.5 flex flex-wrap items-center justify-center gap-2.5">
         <a
           href={settings.socialTelegram || "/page/contact"}
           {...(settings.socialTelegram ? { target: "_blank", rel: "noreferrer" } : {})}
-          className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-[#229ed9] px-5 py-1.5 text-sm font-bold text-white transition hover:brightness-110"
+          className="inline-flex h-[38px] min-w-[155px] items-center justify-center gap-2 rounded-lg bg-[#229ed9] px-5 text-sm font-bold text-white transition hover:brightness-110"
         >
-          <span aria-hidden="true">✈</span> Telegram
+          <PlaneIcon /> Telegram
         </a>
         {requestPage && (
           <Link
             href={requestPage}
-            className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-[#2b3a67] px-5 py-1.5 text-sm font-bold text-white transition hover:brightness-125"
+            className="inline-flex h-[38px] min-w-[155px] items-center justify-center gap-2 rounded-lg bg-gradient-to-b from-[#3a4a7d] to-[#232f52] px-5 text-sm font-bold text-white transition hover:brightness-125"
           >
-            <span aria-hidden="true">💬</span> Movie Request
+            <FacebookIcon /> Movie Request
           </Link>
         )}
         <Link
           href="/browse"
-          className="relative inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-gradient-to-r from-purple-600 to-fuchsia-600 px-5 py-1.5 text-sm font-bold text-white transition hover:brightness-110"
+          className="relative inline-flex h-[38px] min-w-[155px] items-center justify-center gap-2 rounded-lg bg-[#8b1fd8] px-5 text-sm font-bold text-white transition hover:brightness-110"
         >
-          <span aria-hidden="true">🕐</span> Latest Updates
-          {totalCount > 0 && (
-            <span className="absolute -right-2 -top-2 rounded-full bg-red-600 px-1.5 py-px text-[11px] font-extrabold leading-none text-white">
+          <ClockIcon size={16} /> Latest Updates
+          {(
+            <span className="absolute -right-2 -top-2 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-red-600 px-1 text-[11px] font-extrabold leading-none text-white">
               {totalCount}
             </span>
           )}
@@ -201,11 +222,24 @@ export function CategoryNav({
   );
 }
 
+
+/** CategoryNav with its own data fetching, for pages that show chips.
+ *  Detail + admin pages simply don't render it. */
+export async function SiteCategoryNav() {
+  const [settings, categories, pages, catalogue] = await Promise.all([
+    getSettings(),
+    listCategories(),
+    listPages(),
+    listMovies({ publishedOnly: true, limit: 1 }),
+  ]);
+  return <CategoryNav settings={settings} categories={categories} pages={pages} totalCount={catalogue.total} />;
+}
+
 export function Footer({ settings, pages }: { settings: Settings; pages: { slug: string; title: string }[] }) {
   return (
     <footer className="-mx-4 mt-10 w-[calc(100%+2rem)]">
       <AdSlot code={settings.adFooterBanner} />
-      <div className="flex flex-wrap items-center gap-x-5 gap-y-2 bg-[#1e1e1e] px-5 py-3.5">
+      <div className="flex min-h-[115px] flex-wrap items-center gap-x-5 gap-y-2 bg-[#1e1e1e] px-5 py-4">
         <p className="text-[13px] font-medium text-neutral-300">
           © {new Date().getFullYear()} {settings.siteName}. All rights reserved.
         </p>
@@ -223,7 +257,7 @@ export function Footer({ settings, pages }: { settings: Settings; pages: { slug:
         <a
           href="#top"
           aria-label="Back to top"
-          className="ml-auto flex h-9 w-9 items-center justify-center rounded-md bg-[#2c2c2c] text-neutral-300 transition hover:bg-[#3a3a3a] hover:text-white"
+          className="ml-auto flex h-7 w-[46px] items-center justify-center rounded-full bg-[#2c2c2c] text-neutral-300 transition hover:bg-[#3a3a3a] hover:text-white"
         >
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 15 7-7 7 7" /></svg>
         </a>
@@ -249,23 +283,28 @@ export function MovieCard({
   const quality = movie.quality || (movie.language ? `HD [${movie.language}]` : "");
   const inTrending = variant === "trending" && movie.trending;
   return (
-    <Link href={`/movie/${movie.slug}`} className="card group">
+    <Link href={`/movie/${movie.slug}`} className={`card group ${inTrending ? "border border-cyan-400/80" : ""}`}>
       <div className="relative overflow-hidden">
         <PosterArt src={movie.poster} title={movie.title} className="poster aspect-[2/3] w-full object-cover" />
         {quality && !inTrending && <span className="badge quality">{quality}</span>}
         {inTrending && <span className="badge trending">Trending</span>}
         <span className="badge type">{movie.type === "series" ? "Series" : "Movie"}</span>
-        <span className="badge views">👁 {fmtViews(movie.views)}</span>
+        <span className="badge views inline-flex items-center gap-1"><EyeIcon /> {fmtViews(movie.views)}</span>
         <span className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-0 transition duration-200 group-hover:opacity-100">
           <span className="flex h-14 w-14 items-center justify-center rounded-full bg-white/95 text-xl text-black shadow-lg">▶</span>
         </span>
+        {movie.rating > 0 && (
+          <span className="pointer-events-none absolute left-1/2 top-2 -translate-x-1/2 rounded-full bg-black/85 px-2.5 py-0.5 text-xs font-extrabold text-yellow-400 opacity-0 transition duration-200 group-hover:opacity-100">
+            ★ {movie.rating.toFixed(1)}
+          </span>
+        )}
       </div>
-      <div className="bg-[#111] px-2 pb-3 pt-2 text-center">
+      <div className="bg-[#161616] px-2 pb-3 pt-2 text-center">
         <p className="flex items-center justify-center gap-1 text-xs font-semibold text-green-500">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+<ClockIcon />
           {relTime(movie.createdAt)}
         </p>
-        <h3 className="mt-1 line-clamp-2 min-h-10 text-sm font-bold leading-snug text-white group-hover:text-[#22d3ee] sm:text-[15px]">
+        <h3 className="mt-1 line-clamp-2 min-h-10 text-sm font-semibold leading-snug text-white group-hover:text-[#22d3ee]">
           {movie.title}
         </h3>
       </div>
@@ -278,7 +317,7 @@ export function SliderCard({ movie }: { movie: Movie }) {
   return (
     <Link
       href={`/movie/${movie.slug}`}
-      className="group block rounded-2xl border border-white/10 bg-[#0a1145] p-1.5"
+      className="group block rounded-2xl border-2 border-[#1e7bff] bg-[#0a1145] p-2.5 shadow-[0_0_18px_rgba(30,123,255,0.55)]"
     >
       <span className="relative block overflow-hidden rounded-xl">
         <PosterArt
@@ -293,7 +332,7 @@ export function SliderCard({ movie }: { movie: Movie }) {
         </span>
         <span className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-3.5">
           <span className="min-w-0">
-            <span className="block truncate text-base font-extrabold leading-snug text-white">{movie.title}</span>
+            <span className="block truncate text-base font-normal leading-snug text-white">{movie.title}</span>
             <span className="mt-0.5 block text-[13px] text-neutral-400">{movie.year}</span>
           </span>
           <span className="shrink-0 bg-blue-600 px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-wide text-white">
@@ -320,8 +359,8 @@ export function Pagination({ page, totalPages, base }: { page: number; totalPage
 export function SectionTitle({ children, href, actions }: { children: React.ReactNode; href?: string; actions?: React.ReactNode }) {
   return (
     <div className="mb-4 mt-9 flex items-center justify-between gap-3">
-      <h2 className="flex items-center gap-2.5 text-lg font-extrabold text-white">
-        <span className="h-5 w-1 shrink-0 bg-cyan-400" aria-hidden="true" />
+      <h2 className="flex items-center gap-2.5 text-xl font-semibold text-white">
+        <span className="h-5 w-[3px] shrink-0 bg-cyan-400" aria-hidden="true" />
         {children}
       </h2>
       <span className="flex shrink-0 items-center gap-2">
@@ -329,7 +368,7 @@ export function SectionTitle({ children, href, actions }: { children: React.Reac
         {href && (
           <Link
             href={href}
-            className="rounded-sm bg-blue-700 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-white transition hover:bg-blue-600"
+            className="flex h-[19px] items-center rounded-sm bg-[#4da3e8] px-2 text-[9.5px] font-extrabold uppercase tracking-wider text-white transition hover:brightness-110"
           >
             See All
           </Link>
@@ -340,7 +379,7 @@ export function SectionTitle({ children, href, actions }: { children: React.Reac
 }
 
 /** Right sidebar: Popular landscape thumbs, Genres panel, Release years. */
-export async function Sidebar() {
+export async function Sidebar({ popularOnly = false }: { popularOnly?: boolean } = {}) {
   const [popular, categories, catalogue] = await Promise.all([
     listMovies({ publishedOnly: true, sort: "views", limit: 6 }),
     listCategories(),
@@ -357,25 +396,20 @@ export async function Sidebar() {
     <aside className="min-w-0 pt-5 lg:border-l lg:border-[#1e2a6b] lg:pl-6">
       {popular.items.length > 0 && (
         <>
-          <h2 className="mb-4 text-[17px] font-extrabold text-neutral-400">Popular</h2>
-          <div className="flex flex-col gap-3">
+          <h2 className="mb-4 text-base font-normal text-white">Popular</h2>
+          <div className="flex flex-col gap-[22px]">
             {popular.items.map((m) => (
-              <Link key={m.id} href={`/movie/${m.slug}`} className="group relative block overflow-hidden rounded-lg">
+              <Link key={m.id} href={`/movie/${m.slug}`} className="group relative block overflow-hidden">
                 <PosterArt
                   src={isPlaceholderArt(m.backdrop) ? m.poster : m.backdrop}
                   title={m.title}
                   showTitle={false}
-                  className="aspect-video w-full object-cover"
+                  className="aspect-[15/7] w-full object-cover"
                 />
                 <span className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/30 to-transparent" />
                 <span className="absolute inset-x-0 bottom-0 p-3">
-                  <span className="block truncate text-sm font-bold leading-snug text-white group-hover:text-[#22d3ee]">{m.title}</span>
+                  <span className="block truncate text-sm font-normal leading-snug text-white group-hover:text-[#22d3ee]">{m.title}</span>
                   <span className="mt-0.5 block text-xs text-neutral-400">{m.year}</span>
-                  {(m.quality || m.language) && (
-                    <span className="block text-[11px] font-semibold text-yellow-400/90">
-                      {m.quality || `HD [${m.language}]`}
-                    </span>
-                  )}
                 </span>
               </Link>
             ))}
@@ -383,7 +417,7 @@ export async function Sidebar() {
         </>
       )}
 
-      {counts.some((c) => c.count > 0) && (
+      {!popularOnly && counts.some((c) => c.count > 0) && (
         <>
           <h2 className="mb-1 mt-9 flex items-center justify-between text-[17px] font-extrabold text-neutral-400">
             Genres <span aria-hidden="true" className="text-xs">▼</span>
@@ -391,8 +425,8 @@ export async function Sidebar() {
           <ul className="divide-y divide-[#1e2a6b]/70">
             {counts.filter((c) => c.count > 0).map((c) => (
               <li key={c.id}>
-                <Link href={`/genre/${c.slug}`} className="flex items-center gap-2.5 py-2.5 text-sm text-[#8b96b8] transition hover:text-[#22d3ee]">
-                  <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-neutral-500" aria-hidden="true" />
+                <Link href={`/genre/${c.slug}`} className="flex min-h-[38px] items-center gap-2.5 py-2 text-sm font-bold text-[#7d8fc4] transition hover:text-[#22d3ee]">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-neutral-400" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="m10 8 4 4-4 4" /></svg>
                   <span className="min-w-0 flex-1 truncate">{c.name}</span>
                   <span className="text-[13px] text-neutral-500">{c.count}</span>
                 </Link>
@@ -402,7 +436,7 @@ export async function Sidebar() {
         </>
       )}
 
-      {years.length > 0 && (
+      {!popularOnly && years.length > 0 && (
         <>
           <h2 className="mb-4 mt-9 flex items-center justify-between text-[17px] font-extrabold text-neutral-400">
             Release year <span aria-hidden="true" className="text-xs">▼</span>
@@ -412,7 +446,7 @@ export async function Sidebar() {
               <Link
                 key={y}
                 href={`/search?q=${y}`}
-                className="rounded-sm bg-[#0b1035] py-2 text-center text-sm font-semibold text-neutral-300 transition hover:bg-[#131a4a] hover:text-white"
+                className="rounded-sm bg-[#23283d] py-2 text-center text-sm font-semibold text-neutral-300 transition hover:bg-[#2e3552] hover:text-white"
               >
                 {y}
               </Link>
@@ -425,14 +459,13 @@ export async function Sidebar() {
 }
 
 /** Circular OTT badge: logo image if set, else short-text letter, gradient ring. */
-export function OttCircle({ platform, size = 84 }: { platform: OttPlatform; size?: number }) {
-  const color = /^#[0-9a-fA-F]{6}$/.test(platform.color) ? platform.color : "#22d3ee";
+export function OttCircle({ platform, size = 82 }: { platform: OttPlatform; size?: number }) {
   return (
     <span
       className="flex shrink-0 items-center justify-center rounded-full p-[2px] transition group-hover:brightness-150"
       style={{
         width: size, height: size,
-        background: `conic-gradient(from 210deg, ${color}, ${color}88, ${color})`,
+        background: "linear-gradient(135deg,#e91e9c,#00d4ff)",
       }}
     >
       {platform.logoUrl ? (
@@ -457,11 +490,11 @@ export async function OttStrip() {
   return (
     <section className="pt-5">
       <div className="mb-4 flex items-center justify-between gap-3">
-        <h2 className="flex items-center gap-2.5 text-lg font-extrabold uppercase tracking-wide text-white">
-          <span className="h-6 w-1 shrink-0 bg-cyan-400" aria-hidden="true" />
+        <h2 className="flex items-center gap-2 text-[13px] font-bold uppercase tracking-wide text-white">
+          <span className="h-4 w-[3px] shrink-0 bg-cyan-400" aria-hidden="true" />
           Watch by OTT
         </h2>
-        <Link href="/ott" className="shrink-0 rounded-sm bg-blue-700 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider text-white transition hover:bg-blue-600">
+        <Link href="/ott" className="flex h-5 shrink-0 items-center rounded-sm bg-[#4da3e8] px-2 text-[10px] font-extrabold uppercase tracking-wider text-white transition hover:brightness-110">
           All Platforms →
         </Link>
       </div>
@@ -470,17 +503,15 @@ export async function OttStrip() {
           <Link
             key={p.id}
             href={`/ott/${p.slug}`}
-            className="group flex w-[92px] shrink-0 flex-col items-center gap-1.5"
+            className="group flex w-[90px] shrink-0 flex-col items-center gap-1.5"
           >
             <span className="relative">
               <OttCircle platform={p} />
-              {counts[i] > 0 && (
-                <span className="absolute -right-1 -top-1 min-w-[22px] rounded-full bg-red-600 px-1 py-px text-center text-[11px] font-extrabold leading-tight text-white shadow">
-                  {counts[i]}
-                </span>
-              )}
+              <span className="absolute -right-1.5 -top-1 min-w-[24px] rounded-full bg-red-600 px-1.5 py-px text-center text-[11px] font-extrabold leading-tight text-white shadow">
+                {counts[i]}
+              </span>
             </span>
-            <span className="w-full truncate text-center text-[13px] font-semibold text-neutral-200 group-hover:text-white">
+            <span className="w-full truncate text-center text-xs font-semibold text-neutral-200 group-hover:text-white">
               {p.name}
             </span>
           </Link>

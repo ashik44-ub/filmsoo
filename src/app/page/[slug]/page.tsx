@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getPageBySlug, getSettings } from "@/lib/store";
+import { SiteCategoryNav } from "@/components/ui";
 
 export async function generateMetadata({
   params,
@@ -24,6 +25,8 @@ export default async function StaticPage({ params }: { params: Promise<{ slug: s
   if (!page) notFound();
   const isHtml = /<[a-z][\s\S]*>/i.test(page.content);
   return (
+    <>
+    <SiteCategoryNav />
     <article className="mx-auto max-w-3xl pb-10 pt-8">
       <h1 className="text-3xl font-black">{page.title}</h1>
       {isHtml ? (
@@ -34,5 +37,6 @@ export default async function StaticPage({ params }: { params: Promise<{ slug: s
         </div>
       )}
     </article>
+    </>
   );
 }

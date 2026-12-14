@@ -23,18 +23,18 @@ export default function GenreCarousel({
     if (el) el.scrollBy({ left: dir * el.clientWidth * 0.85, behavior: "smooth" });
   };
   const arrow =
-    "px-0.5 text-[11px] leading-none text-neutral-300 transition hover:text-white";
+    "px-1 text-base leading-none text-neutral-400 transition hover:text-white";
   return (
     <section>
       <div className="mb-4 mt-9 flex items-center justify-between gap-3">
-        <h2 className="flex items-center gap-2.5 text-lg font-extrabold text-white">
-          <span className="h-5 w-1 shrink-0 bg-cyan-400" aria-hidden="true" />
+        <h2 className="flex items-center gap-2.5 text-xl font-semibold text-white">
+          <span className="h-5 w-[3px] shrink-0 bg-cyan-400" aria-hidden="true" />
           {title}
         </h2>
         <span className="flex shrink-0 items-center gap-2">
           <Link
             href={href}
-            className="rounded-sm bg-blue-700 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-white transition hover:bg-blue-600"
+            className="flex h-[19px] items-center rounded-sm bg-[#4da3e8] px-2 text-[9.5px] font-extrabold uppercase tracking-wider text-white transition hover:brightness-110"
           >
             See All
           </Link>

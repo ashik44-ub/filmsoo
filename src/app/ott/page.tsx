@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getSettings, listMovies, listOttPlatforms } from "@/lib/store";
-import { OttCircle, SectionTitle, Sidebar } from "@/components/ui";
+import { OttCircle, SectionTitle, Sidebar, SiteCategoryNav } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
 
@@ -21,6 +21,8 @@ export default async function OttIndexPage() {
   );
 
   return (
+    <>
+    <SiteCategoryNav />
     <div className="grid gap-10 pb-4 lg:grid-cols-[minmax(0,1fr)_300px]">
       <div className="min-w-0">
         <SectionTitle>Watch by OTT</SectionTitle>
@@ -51,5 +53,6 @@ export default async function OttIndexPage() {
       </div>
       <Sidebar />
     </div>
+    </>
   );
 }

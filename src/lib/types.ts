@@ -25,6 +25,7 @@ export interface Movie {
   trailerUrl: string; // YouTube watch/embed URL
   watchUrl: string; // embed URL for Watch Online
   downloads: DownloadLink[];
+  screenshots: string[]; // image URLs for the SCREENSHOT section
   featured: boolean;
   trending: boolean;
   status: "published" | "draft";

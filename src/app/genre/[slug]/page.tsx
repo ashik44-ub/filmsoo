@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getSettings, listCategories, listMovies } from "@/lib/store";
-import { MovieCard, Pagination, SectionTitle } from "@/components/ui";
+import { MovieCard, Pagination, SectionTitle, SiteCategoryNav } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
 const PER_PAGE = 24;
@@ -50,6 +50,7 @@ export default async function GenrePage({
 
   return (
     <div className="pb-4">
+      <SiteCategoryNav />
       <SectionTitle>{cat.name}</SectionTitle>
       <p className="-mt-1 mb-4 text-sm text-[var(--muted)]">{total} titles</p>
       {items.length === 0 ? (

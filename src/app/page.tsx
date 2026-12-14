@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getSettings, listCategories, listMovies } from "@/lib/store";
-import { AdSlot, MovieCard, OttStrip, SectionTitle, Sidebar, SliderCard } from "@/components/ui";
+import { AdSlot, MovieCard, OttStrip, SectionTitle, Sidebar, SiteCategoryNav, SliderCard } from "@/components/ui";
 import GenreCarousel, { CarouselSlot } from "@/components/GenreCarousel";
 
 export const dynamic = "force-dynamic";
@@ -19,15 +19,27 @@ export default async function HomePage() {
   const sliderPool = [...featured.items, ...trending.items, ...latest.items];
   const slider = sliderPool.filter((m, i) => sliderPool.findIndex((x) => x.id === m.id) === i).slice(0, 2);
 
-  // Genre sections like the reference layout (nav categories with content)
+  // Category rows like the reference: Bangla Movie / Hindi Movie /
+  // Bangla Dubbed first (shown with >=1 title), then other genres (>=2).
+  const rowName = (name: string) =>
+    name === "Bangla" ? "Bangla Movie" : name === "Hindi" ? "Hindi Movie" : name;
+  const priority = ["bangla", "hindi", "bangla-dubbed"];
+  const navCats = categories.filter((c) => c.showInNav);
+  const orderedCats = [
+    ...priority.map((slug) => navCats.find((c) => c.slug === slug)).filter(Boolean),
+    ...navCats.filter((c) => !priority.includes(c.slug)),
+  ] as typeof navCats;
   const genreSections: { name: string; slug: string; items: typeof latest.items }[] = [];
-  for (const cat of categories.filter((c) => c.showInNav).slice(0, 8)) {
+  for (const cat of orderedCats.slice(0, 10)) {
     const { items } = await listMovies({ publishedOnly: true, category: cat.slug, limit: 10 });
-    if (items.length >= 2) genreSections.push({ name: cat.name, slug: cat.slug, items });
-    if (genreSections.length >= 3) break;
+    const min = priority.includes(cat.slug) ? 1 : 2;
+    if (items.length >= min) genreSections.push({ name: rowName(cat.name), slug: cat.slug, items });
+    if (genreSections.length >= 4) break;
   }
 
   return (
+    <>
+    <SiteCategoryNav />
     <div className="grid gap-10 pb-4 lg:grid-cols-[minmax(0,1fr)_300px]">
       <div className="min-w-0">
         <OttStrip />
@@ -50,7 +62,7 @@ export default async function HomePage() {
         <div className="mt-6 text-center">
           <Link
             href="/browse"
-            className="inline-flex w-[320px] max-w-full items-center justify-center gap-2 rounded-lg border border-emerald-300/70 bg-gradient-to-r from-green-600 to-emerald-500 px-6 py-3 text-[15px] font-extrabold uppercase tracking-wide text-white shadow-[0_0_0_2px_rgba(5,10,46,1),0_0_0_4px_rgba(34,197,94,0.55),0_6px_24px_rgba(22,163,74,0.45)] transition hover:brightness-110"
+            className="inline-flex h-[42px] w-[310px] max-w-full items-center justify-center gap-2 rounded-md bg-[#1faa3d] px-6 text-[13px] font-bold uppercase tracking-[0.14em] text-white transition hover:brightness-110"
           >
             Latest Movies &amp; Series <span aria-hidden="true">➜</span>
           </Link>
@@ -69,8 +81,7 @@ export default async function HomePage() {
 
         <section>
           <SectionTitle href="/browse">
-            All Movies &amp; Web Series
-            {latest.total > 0 && <span className="text-base font-bold text-neutral-400">({latest.total})</span>}
+All Movies &amp; Web Series
           </SectionTitle>
           {latest.items.length === 0 ? (
             <p className="rounded-xl border border-[var(--line)] bg-[var(--panel)] p-8 text-center text-[var(--muted)]">
@@ -84,10 +95,15 @@ export default async function HomePage() {
               <div className="mt-6 text-center">
                 <Link
                   href="/browse"
-                  className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-black px-6 py-2.5 text-[15px] font-bold text-white transition hover:border-white/35"
+                  className="inline-flex h-[62px] w-[205px] items-center justify-between gap-2 rounded-full border border-white/15 bg-black px-4 text-[15px] font-bold text-white transition hover:border-white/35"
                 >
-                  <span aria-hidden="true">🎬</span> See All
-                  <span aria-hidden="true" className="flex h-5 w-5 items-center justify-center rounded-full border border-white/50 text-[11px] leading-none">→</span>
+                  <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#ff2a2a" strokeWidth="1.7" className="shrink-0 drop-shadow-[0_0_7px_rgba(255,42,42,0.9)]" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9.5" />
+                    <circle cx="12" cy="12" r="2.1" fill="#ff2a2a" stroke="none" />
+                    <circle cx="12" cy="5.6" r="2" /><circle cx="17.6" cy="15.2" r="2" /><circle cx="6.4" cy="15.2" r="2" />
+                  </svg>
+                  See All
+                  <span aria-hidden="true" className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-white/50 text-[12px] leading-none">→</span>
                 </Link>
               </div>
             </>
@@ -107,5 +123,6 @@ export default async function HomePage() {
 
       <Sidebar />
     </div>
+    </>
   );
 }

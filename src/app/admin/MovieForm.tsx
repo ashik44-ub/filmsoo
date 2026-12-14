@@ -7,7 +7,7 @@ const empty: Partial<Movie> = {
   title: "", slug: "", type: "movie", poster: "", backdrop: "",
   year: new Date().getFullYear(), rating: 0, duration: "", quality: "HD",
   language: "", platform: "", categories: [], synopsis: "", director: "", cast: "",
-  trailerUrl: "", watchUrl: "",
+  trailerUrl: "", watchUrl: "", screenshots: [],
   downloads: [
     { label: "1080p", note: "", size: "", url: "" },
     { label: "720p", note: "", size: "", url: "" },
@@ -133,6 +133,22 @@ export default function MovieForm({ initial, categories, platforms = [] }: { ini
       <div className="grid gap-4 sm:grid-cols-2">
         {text("Trailer URL (YouTube)", "trailerUrl")}
         {text("Watch Online embed URL", "watchUrl", "https://…/embed/…")}
+      </div>
+
+      <div>
+        <label className="field">Screenshots (one image URL per line)</label>
+        <textarea
+          className="input"
+          rows={4}
+          placeholder={"https://…/shot1.jpg\nhttps://…/shot2.jpg"}
+          value={(form.screenshots || []).join("\n")}
+          onChange={(e) =>
+            set("screenshots", e.target.value.split("\n").map((u) => u.trim()).filter(Boolean))
+          }
+        />
+        <p className="mt-1 text-xs text-[var(--muted)]">
+          Shown in the SCREENSHOT section on the movie page. Leave empty to use backdrop/poster.
+        </p>
       </div>
 
       <fieldset className="rounded-xl border border-[var(--line)] p-4">

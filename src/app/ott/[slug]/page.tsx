@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getOttPlatformBySlug, getSettings, listMovies } from "@/lib/store";
-import { MovieCard, Pagination, SectionTitle, Sidebar } from "@/components/ui";
+import { MovieCard, Pagination, SectionTitle, Sidebar, SiteCategoryNav } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
 const PER_PAGE = 20;
@@ -48,6 +48,8 @@ export default async function OttPlatformPage({
   }
 
   return (
+    <>
+    <SiteCategoryNav />
     <div className="grid gap-10 pb-4 lg:grid-cols-[minmax(0,1fr)_300px]">
       <div className="min-w-0">
         <div className="flex items-center gap-5 pt-7">
@@ -81,5 +83,6 @@ export default async function OttPlatformPage({
       </div>
       <Sidebar />
     </div>
+    </>
   );
 }

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getSettings, listMovies } from "@/lib/store";
-import { MovieCard, Pagination, SectionTitle } from "@/components/ui";
+import { MovieCard, Pagination, SectionTitle, SiteCategoryNav } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
 
@@ -41,6 +41,7 @@ export default async function SearchPage({
 
   return (
     <div className="pb-4">
+      <SiteCategoryNav />
       <SectionTitle>Search{q ? `: ${q}` : ""}</SectionTitle>
       <form action="/search" className="relative mb-5 max-w-xl">
         <input

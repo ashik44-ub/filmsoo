@@ -40,6 +40,7 @@ const movieSchema = new mongoose.Schema(
     categories: [String], synopsis: String, director: String, cast: String,
     trailerUrl: String, watchUrl: String,
     downloads: [{ label: String, note: String, size: String, url: String, _id: false }],
+    screenshots: [String],
     featured: Boolean, trending: Boolean, status: String, views: Number,
     createdAt: Number, updatedAt: Number,
   },
@@ -116,8 +117,13 @@ async function maybeSeed() {
 }
 
 function toMovie(doc: Record<string, unknown>): Movie {
-  // platform defaults to "" for movies saved before the field existed
-  return { ...(doc as unknown as Movie), platform: (doc.platform as string) || "", id: String(doc._id) };
+  // platform/screenshots default for movies saved before the fields existed
+  return {
+    ...(doc as unknown as Movie),
+    platform: (doc.platform as string) || "",
+    screenshots: Array.isArray(doc.screenshots) ? (doc.screenshots as string[]) : [],
+    id: String(doc._id),
+  };
 }
 function toOttPlatform(doc: Record<string, unknown>): OttPlatform {
   return { ...(doc as unknown as OttPlatform), id: String(doc._id) };
@@ -306,6 +312,9 @@ export async function saveMovie(input: Partial<Movie>): Promise<Movie> {
           size: cap(d?.size, 40),
           url: d?.url === "#" ? "#" : safeUrl(d?.url),
         }))
+      : [],
+    screenshots: Array.isArray(input.screenshots)
+      ? input.screenshots.slice(0, 24).map((u) => safeUrl(u)).filter(Boolean)
       : [],
     featured: Boolean(input.featured),
     trending: Boolean(input.trending),

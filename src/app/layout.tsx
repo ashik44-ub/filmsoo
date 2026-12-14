@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import { getSettings, listCategories, listMovies, listPages } from "@/lib/store";
-import { Header, Footer, CategoryNav } from "@/components/ui";
+import { getSettings, listPages } from "@/lib/store";
+import { Header, Footer } from "@/components/ui";
 import { siteUrl } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
@@ -30,12 +30,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const [settings, categories, pages, catalogue] = await Promise.all([
-    getSettings(),
-    listCategories(),
-    listPages(),
-    listMovies({ publishedOnly: true, limit: 1 }),
-  ]);
+  const [settings, pages] = await Promise.all([getSettings(), listPages()]);
   const footerPages = pages.filter((p) => p.showInFooter);
   return (
     <html lang="en">
@@ -55,7 +50,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           howToHref={pages.some((p) => p.slug === "how-to-download") ? "/page/how-to-download" : "/page/about"}
         />
         <div className="page-panel mx-auto w-full max-w-[1270px] px-4">
-          <CategoryNav settings={settings} categories={categories} pages={pages} totalCount={catalogue.total} />
           <main>{children}</main>
           <Footer settings={settings} pages={footerPages} />
         </div>
