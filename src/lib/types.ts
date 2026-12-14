@@ -72,8 +72,8 @@ export interface Settings {
 }
 
 export const defaultSettings: Settings = {
-  siteName: "FilmSoo",
-  logoText: "FilmSoo",
+  siteName: "MoviePeak",
+  logoText: "MoviePeak",
   tagline: "Enjoy your movies and series totally free",
   footerText: "All posters and titles belong to their respective owners. This site only indexes links shared by users.",
   socialFacebook: "",
@@ -86,7 +86,7 @@ export const defaultSettings: Settings = {
   adHomeBanner: "",
   adDetailBanner: "",
   adFooterBanner: "",
-  seoTitle: "FilmSoo - Enjoy your movies and series totally free",
+  seoTitle: "MoviePeak - Enjoy your movies and series totally free",
   seoDescription: "Watch and download Bangla, Hindi and dubbed movies and series in HD quality — 1080p, 720p and 480p.",
   googleVerification: "",
   analyticsCode: "",

@@ -1,4 +1,4 @@
-# FilmSoo — movie/series portal with full admin CMS
+# MoviePeak — movie/series portal with full admin CMS
 
 Original Next.js implementation modelled on the layout/features of a
 DooPlay-style movie download site (dark poster grids, trending rail, genre
