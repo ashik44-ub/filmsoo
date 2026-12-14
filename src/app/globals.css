@@ -1,4 +1,6 @@
-@import "tailwindcss";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
 :root {
   --bg: #0b0f17;
@@ -76,3 +78,8 @@ table.dl td { border: 1px solid var(--line); padding: 12px; background: var(--pa
 
 .admin-table { width: 100%; border-collapse: collapse; font-size: 14px; }
 .admin-table th, .admin-table td { border-bottom: 1px solid var(--line); padding: 8px; text-align: left; vertical-align: middle; }
+
+/* Accessibility: visible keyboard focus + bigger tap targets */
+:focus-visible { outline: 2px solid var(--accent2); outline-offset: 2px; }
+.chip { min-height: 28px; align-items: center; }
+a.chip, button.chip { display: inline-flex; }

@@ -1,8 +1,27 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+import { getSettings } from "@/lib/store";
 import { listCategories, listMovies } from "@/lib/store";
 import { MovieCard, Pagination, SectionTitle } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<{ type?: string; sort?: string }>;
+}): Promise<Metadata> {
+  const sp = await searchParams;
+  const settings = await getSettings();
+  const label =
+    sp.type === "series" ? "TV Shows" : sp.type === "movie" ? "Movies"
+    : sp.sort === "views" ? "Trending" : sp.sort === "rating" ? "Top Rated" : "Browse All";
+  return {
+    title: `${label} - ${settings.siteName}`,
+    description: settings.seoDescription,
+    alternates: { canonical: "/browse" },
+  };
+}
 const PER_PAGE = 24;
 
 export default async function BrowsePage({
@@ -16,7 +35,7 @@ export default async function BrowsePage({
   const sort = sp.sort === "views" || sp.sort === "rating" ? sp.sort : "latest";
   const categories = await listCategories();
 
-  const { items, total } = await listMovies({
+  let { items, total } = await listMovies({
     publishedOnly: true,
     type,
     category: sp.category,
@@ -25,6 +44,13 @@ export default async function BrowsePage({
     skip: (page - 1) * PER_PAGE,
   });
   const totalPages = Math.max(1, Math.ceil(total / PER_PAGE));
+  const safePage = Math.min(page, totalPages);
+  if (safePage !== page && total > 0) {
+    ({ items, total } = await listMovies({
+      publishedOnly: true, type, category: sp.category, sort,
+      limit: PER_PAGE, skip: (safePage - 1) * PER_PAGE,
+    }));
+  }
   const title = type === "series" ? "TV Shows" : type === "movie" ? "Movies" : sort === "views" ? "Trending" : "Browse All";
   const base = `/browse?${new URLSearchParams({
     ...(type ? { type } : {}),
@@ -52,7 +78,7 @@ export default async function BrowsePage({
           {items.map((m) => <MovieCard key={m.id} movie={m} showStory />)}
         </div>
       )}
-      <Pagination page={page} totalPages={totalPages} base={base} />
+      <Pagination page={safePage} totalPages={totalPages} base={base} />
     </div>
   );
 }

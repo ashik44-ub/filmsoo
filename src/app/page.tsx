@@ -16,9 +16,9 @@ export default async function HomePage() {
 
   // A few genre sections like the reference layout (first nav categories with content)
   const genreSections: { name: string; slug: string; items: typeof latest.items }[] = [];
-  for (const cat of categories.filter((c) => c.showInNav).slice(0, 6)) {
+  for (const cat of categories.filter((c) => c.showInNav).slice(0, 8)) {
     const { items } = await listMovies({ publishedOnly: true, category: cat.slug, limit: 12 });
-    if (items.length >= 3) genreSections.push({ name: cat.name, slug: cat.slug, items });
+    if (items.length >= 2) genreSections.push({ name: cat.name, slug: cat.slug, items });
     if (genreSections.length >= 3) break;
   }
 
@@ -29,7 +29,7 @@ export default async function HomePage() {
           className="relative mt-4 overflow-hidden rounded-2xl border border-[var(--line)]"
           style={{
             background: hero.backdrop
-              ? `linear-gradient(90deg, rgba(11,15,23,.95) 30%, rgba(11,15,23,.35)), url(${hero.backdrop}) center/cover`
+              ? `linear-gradient(90deg, rgba(11,15,23,.95) 30%, rgba(11,15,23,.35)), url("${hero.backdrop.replace(/"/g, "%22")}") center/cover`
               : "linear-gradient(120deg,#1a1033,#3b0a12 60%,#0b0f17)",
           }}
         >

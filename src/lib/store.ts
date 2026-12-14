@@ -3,6 +3,7 @@ import { randomUUID } from "crypto";
 import type { Category, Movie, Page, Settings } from "./types";
 import { defaultSettings } from "./types";
 import { demoCategories, demoMovies, demoPages } from "./demo";
+import { cap, safeUrl } from "./site";
 
 /**
  * Data layer. With MONGODB_URI set everything lives in MongoDB.
@@ -17,10 +18,15 @@ let connPromise: Promise<typeof mongoose> | null = null;
 async function db() {
   if (!hasDb) throw new Error("No MONGODB_URI");
   if (!connPromise) {
-    connPromise = mongoose.connect(uri, {
-      dbName: process.env.MONGODB_DB || "filmsoo",
-      serverSelectionTimeoutMS: 8000,
-    });
+    connPromise = mongoose
+      .connect(uri, {
+        dbName: process.env.MONGODB_DB || "filmsoo",
+        serverSelectionTimeoutMS: 8000,
+      })
+      .catch((err) => {
+        connPromise = null; // allow retry after a transient failure
+        throw err;
+      });
   }
   return connPromise;
 }
@@ -116,8 +122,16 @@ export async function getSettings(): Promise<Settings> {
   }
 }
 
+const SETTINGS_KEYS = Object.keys(defaultSettings) as (keyof Settings)[];
+
 export async function saveSettings(patch: Partial<Settings>): Promise<Settings> {
-  const next = { ...(await getSettings()), ...patch };
+  const clean: Partial<Settings> = {};
+  for (const key of SETTINGS_KEYS) {
+    if (patch[key] !== undefined) {
+      clean[key] = key.startsWith("social") ? safeUrl(patch[key]) : cap(patch[key], 20000);
+    }
+  }
+  const next = { ...(await getSettings()), ...clean };
   if (!hasDb) {
     mem.settings = next;
     return next;
@@ -207,32 +221,68 @@ export async function getMovieById(id: string): Promise<Movie | null> {
   }
 }
 
+async function uniqueSlug(
+  kind: "movie" | "category" | "page",
+  slug: string,
+  selfId?: string
+): Promise<string> {
+  const taken = new Set<string>();
+  if (!hasDb) {
+    const list = kind === "movie" ? mem.movies : kind === "category" ? mem.categories : mem.pages;
+    for (const item of list) if (item.id !== selfId) taken.add(item.slug);
+  } else {
+    await db();
+    const { Movie, Category, Page } = models();
+    const Model = kind === "movie" ? Movie : kind === "category" ? Category : Page;
+    const docs = await Model.find({ slug: new RegExp(`^${slug}(-\\d+)?$`) }).select("slug").lean();
+    for (const d of docs as { _id: unknown; slug: string }[]) {
+      if (String(d._id) !== selfId) taken.add(d.slug);
+    }
+  }
+  if (!taken.has(slug)) return slug;
+  for (let n = 2; ; n++) {
+    const candidate = `${slug}-${n}`;
+    if (!taken.has(candidate)) return candidate;
+  }
+}
+
 export async function saveMovie(input: Partial<Movie>): Promise<Movie> {
   const now = Date.now();
+  const existing = input.id ? await getMovieById(input.id) : null;
   const base: Movie = {
     id: input.id || randomUUID(),
-    title: input.title || "Untitled",
-    slug: input.slug || "untitled",
+    title: cap(input.title || "Untitled", 300),
+    slug: await uniqueSlug("movie", cap(input.slug || "untitled", 120), input.id),
     type: input.type === "series" ? "series" : "movie",
-    poster: input.poster || "",
-    backdrop: input.backdrop || "",
-    year: Number(input.year) || new Date().getFullYear(),
-    rating: Number(input.rating) || 0,
-    duration: input.duration || "",
-    quality: input.quality || "HD",
-    language: input.language || "",
-    categories: Array.isArray(input.categories) ? input.categories : [],
-    synopsis: input.synopsis || "",
-    director: input.director || "",
-    cast: input.cast || "",
-    trailerUrl: input.trailerUrl || "",
-    watchUrl: input.watchUrl || "",
-    downloads: Array.isArray(input.downloads) ? input.downloads : [],
+    poster: safeUrl(input.poster),
+    backdrop: safeUrl(input.backdrop),
+    year: Math.min(2100, Math.max(1900, Number(input.year) || new Date().getFullYear())),
+    rating: Math.min(10, Math.max(0, Number(input.rating) || 0)),
+    duration: cap(input.duration, 60),
+    quality: cap(input.quality || "HD", 80),
+    language: cap(input.language, 80),
+    categories: Array.isArray(input.categories)
+      ? input.categories.slice(0, 30).map((c) => cap(c, 80))
+      : [],
+    synopsis: cap(input.synopsis, 10000),
+    director: cap(input.director, 200),
+    cast: cap(input.cast, 1000),
+    trailerUrl: safeUrl(input.trailerUrl),
+    watchUrl: safeUrl(input.watchUrl),
+    downloads: Array.isArray(input.downloads)
+      ? input.downloads.slice(0, 30).map((d) => ({
+          label: cap(d?.label, 40),
+          note: cap(d?.note, 120),
+          size: cap(d?.size, 40),
+          url: d?.url === "#" ? "#" : safeUrl(d?.url),
+        }))
+      : [],
     featured: Boolean(input.featured),
     trending: Boolean(input.trending),
     status: input.status === "draft" ? "draft" : "published",
-    views: Number(input.views) || 0,
-    createdAt: input.createdAt || now,
+    // Views/createdAt are server-owned; editing must not reset them.
+    views: existing ? existing.views : Math.max(0, Number(input.views) || 0),
+    createdAt: existing ? existing.createdAt : input.createdAt || now,
     updatedAt: now,
   };
   if (!hasDb) {
@@ -292,8 +342,8 @@ export async function listCategories(): Promise<Category[]> {
 export async function saveCategory(input: Partial<Category>): Promise<Category> {
   const base: Category = {
     id: input.id || randomUUID(),
-    name: input.name || "Category",
-    slug: input.slug || "category",
+    name: cap(input.name || "Category", 120),
+    slug: await uniqueSlug("category", cap(input.slug || "category", 120), input.id),
     sort: Number(input.sort) || 0,
     showInNav: input.showInNav !== false,
   };
@@ -346,9 +396,9 @@ export async function getPageBySlug(slug: string): Promise<Page | null> {
 export async function savePage(input: Partial<Page>): Promise<Page> {
   const base: Page = {
     id: input.id || randomUUID(),
-    title: input.title || "Page",
-    slug: input.slug || "page",
-    content: input.content || "",
+    title: cap(input.title || "Page", 200),
+    slug: await uniqueSlug("page", cap(input.slug || "page", 120), input.id),
+    content: cap(input.content, 100000),
     showInFooter: input.showInFooter !== false,
   };
   if (!hasDb) {

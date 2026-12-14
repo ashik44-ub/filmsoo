@@ -34,12 +34,12 @@ export default function AdminLoginPage() {
       <p className="mt-1 text-sm text-[var(--muted)]">Manage movies, categories, pages, ads and SEO.</p>
       <form onSubmit={submit} className="mt-5 space-y-4">
         <div>
-          <label className="field">Email</label>
-          <input className="input" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+          <label className="field" htmlFor="admin-email">Email</label>
+          <input id="admin-email" className="input" type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required />
         </div>
         <div>
-          <label className="field">Password</label>
-          <input className="input" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+          <label className="field" htmlFor="admin-password">Password</label>
+          <input id="admin-password" className="input" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
         </div>
         {error && <p className="rounded-lg bg-red-500/10 p-3 text-sm text-red-300">{error}</p>}
         <button className="btn w-full" disabled={busy}>{busy ? "Logging in…" : "Login"}</button>

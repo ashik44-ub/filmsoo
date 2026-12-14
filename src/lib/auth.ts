@@ -5,7 +5,9 @@ import { cookies } from "next/headers";
 const COOKIE = "filmsoo_admin";
 
 function secret(): string {
-  return process.env.JWT_SECRET || "dev-secret-change-me";
+  if (process.env.JWT_SECRET) return process.env.JWT_SECRET;
+  // Never sign/verify with a known default secret in production.
+  return process.env.NODE_ENV === "production" ? "" : "dev-secret-change-me";
 }
 
 function b64url(input: Buffer | string): string {
@@ -22,7 +24,7 @@ export function signToken(email: string): string {
 }
 
 export function verifyToken(token: string | undefined): boolean {
-  if (!token) return false;
+  if (!token || !secret()) return false;
   const parts = token.split(".");
   if (parts.length !== 3) return false;
   const [header, payload, sig] = parts;
@@ -60,7 +62,30 @@ export async function clearAdminCookie(): Promise<void> {
 }
 
 export function checkCredentials(email: string, password: string): boolean {
-  const adminEmail = (process.env.ADMIN_EMAIL || "admin@example.com").toLowerCase();
-  const adminPassword = process.env.ADMIN_PASSWORD || "change-me-please";
-  return email.trim().toLowerCase() === adminEmail && password === adminPassword;
+  const prod = process.env.NODE_ENV === "production";
+  const adminEmail = (process.env.ADMIN_EMAIL || (prod ? "" : "admin@example.com")).toLowerCase();
+  const adminPassword = process.env.ADMIN_PASSWORD || (prod ? "" : "change-me-please");
+  if (!adminEmail || !adminPassword) return false;
+  const a = Buffer.from(password);
+  const b = Buffer.from(adminPassword);
+  const passOk = a.length === b.length && timingSafeEqual(a, b);
+  return email.trim().toLowerCase() === adminEmail && passOk;
+}
+
+// Simple per-IP login throttle (best-effort on serverless).
+const attempts = new Map<string, { count: number; resetAt: number }>();
+export function loginBlocked(ip: string): boolean {
+  const now = Date.now();
+  const rec = attempts.get(ip);
+  if (!rec || rec.resetAt < now) return false;
+  return rec.count >= 10;
+}
+export function recordLoginFailure(ip: string): void {
+  const now = Date.now();
+  const rec = attempts.get(ip);
+  if (!rec || rec.resetAt < now) attempts.set(ip, { count: 1, resetAt: now + 15 * 60_000 });
+  else rec.count += 1;
+}
+export function clearLoginFailures(ip: string): void {
+  attempts.delete(ip);
 }

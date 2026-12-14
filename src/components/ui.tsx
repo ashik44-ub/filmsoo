@@ -2,6 +2,18 @@ import Link from "next/link";
 import type { Category, Movie, Settings } from "@/lib/types";
 import { fmtViews } from "@/lib/types";
 
+/** Two-tone logo: split at the second capital (Movie|Peak) or halfway. */
+export function LogoText({ text }: { text: string }) {
+  const idx = text.slice(1).search(/[A-Z]/);
+  const cut = idx >= 0 ? idx + 1 : Math.ceil(text.length / 2);
+  return (
+    <>
+      <span className="text-[var(--accent)]">{text.slice(0, cut)}</span>
+      {text.slice(cut)}
+    </>
+  );
+}
+
 export function AdSlot({ code, className = "" }: { code: string; className?: string }) {
   if (!code?.trim()) return null;
   return <div className={`ad-slot ${className}`} dangerouslySetInnerHTML={{ __html: code }} />;
@@ -12,16 +24,15 @@ export function Header({ settings, categories }: { settings: Settings; categorie
   return (
     <header className="sticky top-0 z-40 border-b border-[var(--line)] bg-[#0b0f17]/95 backdrop-blur">
       <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-3">
-        <Link href="/" className="text-2xl font-black tracking-tight">
-          <span className="text-[var(--accent)]">{settings.logoText.slice(0, 4)}</span>
-          {settings.logoText.slice(4)}
+        <Link href="/" className="shrink-0 text-xl font-black tracking-tight sm:text-2xl">
+          <LogoText text={settings.logoText} />
         </Link>
         <nav className="hidden items-center gap-4 text-sm font-semibold lg:flex">
           <Link href="/browse?type=movie" className="hover:text-[var(--accent2)]">Movies</Link>
           <Link href="/browse?type=series" className="hover:text-[var(--accent2)]">TV Shows</Link>
           <Link href="/browse?sort=views" className="hover:text-[var(--accent2)]">Trending</Link>
         </nav>
-        <form action="/search" className="ml-auto flex w-full max-w-xs">
+        <form action="/search" className="ml-auto flex w-full min-w-0 max-w-xs">
           <input
             name="q"
             placeholder="Search movies…"
@@ -52,8 +63,7 @@ export function Footer({ settings, pages }: { settings: Settings; pages: { slug:
         <AdSlot code={settings.adFooterBanner} />
         <div className="flex flex-wrap items-center gap-4">
           <span className="text-xl font-black">
-            <span className="text-[var(--accent)]">{settings.logoText.slice(0, 4)}</span>
-            {settings.logoText.slice(4)}
+            <LogoText text={settings.logoText} />
           </span>
           <span className="text-sm text-[var(--muted)]">{settings.tagline}</span>
           <nav className="ml-auto flex flex-wrap gap-4 text-sm">
@@ -87,6 +97,8 @@ export function MovieCard({ movie, showStory = false }: { movie: Movie; showStor
           alt={movie.title}
           className="poster transition group-hover:scale-[1.03]"
           loading="lazy"
+          width={400}
+          height={600}
         />
         {movie.trending && <span className="badge trending">Trending</span>}
         {movie.quality && <span className="badge quality">{movie.quality}</span>}

@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { getMovieBySlug, getSettings, incrementViews, listCategories, listMovies } from "@/lib/store";
 import { fmtViews } from "@/lib/types";
 import { AdSlot, MovieCard, SectionTitle } from "@/components/ui";
+import { siteUrl } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
@@ -20,11 +21,19 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return {
     title: `${movie.title} - ${settings.siteName}`,
     description: movie.synopsis?.slice(0, 160) || settings.seoDescription,
+    alternates: { canonical: `/movie/${movie.slug}` },
     openGraph: {
       title: movie.title,
       description: movie.synopsis?.slice(0, 160),
       images: movie.poster ? [movie.poster] : undefined,
       type: "video.movie",
+      url: `/movie/${movie.slug}`,
+    },
+    twitter: {
+      card: movie.poster ? "summary_large_image" : "summary",
+      title: movie.title,
+      description: movie.synopsis?.slice(0, 160),
+      images: movie.poster ? [movie.poster] : undefined,
     },
   };
 }
@@ -47,8 +56,7 @@ export default async function MoviePage({ params }: { params: Promise<{ slug: st
   }
   similar = similar.slice(0, 12);
 
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "");
-  const shareUrl = encodeURIComponent(`${siteUrl}/movie/${movie.slug}`);
+  const shareUrl = encodeURIComponent(`${siteUrl()}/movie/${movie.slug}`);
   const shareText = encodeURIComponent(movie.title);
   const trailer = youtubeEmbed(movie.trailerUrl);
 
@@ -68,7 +76,7 @@ export default async function MoviePage({ params }: { params: Promise<{ slug: st
         className="mt-3 overflow-hidden rounded-2xl border border-[var(--line)]"
         style={{
           background: movie.backdrop
-            ? `linear-gradient(180deg, rgba(11,15,23,.55), rgba(11,15,23,.97) 70%), url(${movie.backdrop}) center/cover`
+            ? `linear-gradient(180deg, rgba(11,15,23,.55), rgba(11,15,23,.97) 70%), url("${movie.backdrop.replace(/"/g, "%22")}") center/cover`
             : "var(--panel)",
         }}
       >
@@ -77,6 +85,8 @@ export default async function MoviePage({ params }: { params: Promise<{ slug: st
           <img
             src={movie.poster || "https://placehold.co/400x600/182034/94a3b8/png?text=No+Poster"}
             alt={movie.title}
+            width={400}
+            height={600}
             className="w-44 shrink-0 self-center rounded-xl border border-[var(--line)] sm:self-start"
           />
           <div className="min-w-0">

@@ -10,7 +10,13 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const [categories, settings] = await Promise.all([listCategories(), getSettings()]);
   const cat = categories.find((c) => c.slug === slug);
-  return { title: cat ? `${cat.name} - ${settings.siteName}` : settings.siteName };
+  return cat
+    ? {
+        title: `${cat.name} - ${settings.siteName}`,
+        description: `Watch and download ${cat.name} movies and series in HD quality on ${settings.siteName}.`,
+        alternates: { canonical: `/genre/${cat.slug}` },
+      }
+    : { title: settings.siteName };
 }
 
 export default async function GenrePage({
@@ -27,13 +33,20 @@ export default async function GenrePage({
   const cat = categories.find((c) => c.slug === slug);
   if (!cat) notFound();
 
-  const { items, total } = await listMovies({
+  let { items, total } = await listMovies({
     publishedOnly: true,
     category: slug,
     limit: PER_PAGE,
     skip: (page - 1) * PER_PAGE,
   });
   const totalPages = Math.max(1, Math.ceil(total / PER_PAGE));
+  const safePage = Math.min(page, totalPages);
+  if (safePage !== page && total > 0) {
+    ({ items, total } = await listMovies({
+      publishedOnly: true, category: slug,
+      limit: PER_PAGE, skip: (safePage - 1) * PER_PAGE,
+    }));
+  }
 
   return (
     <div className="pb-4">
@@ -48,7 +61,7 @@ export default async function GenrePage({
           {items.map((m) => <MovieCard key={m.id} movie={m} showStory />)}
         </div>
       )}
-      <Pagination page={page} totalPages={totalPages} base={`/genre/${slug}`} />
+      <Pagination page={safePage} totalPages={totalPages} base={`/genre/${slug}`} />
     </div>
   );
 }

@@ -8,12 +8,12 @@ export const dynamic = "force-dynamic";
 
 export default async function AdminDashboard() {
   if (!(await isAdmin())) redirect("/admin/login");
-  const [{ items: movies, total }, categories, pages] = await Promise.all([
+  const [{ items: movies, total }, { total: published }, categories, pages] = await Promise.all([
     listMovies({ limit: 500 }),
+    listMovies({ publishedOnly: true, limit: 1 }),
     listCategories(),
     listPages(),
   ]);
-  const published = movies.filter((m) => m.status === "published").length;
   const drafts = total - published;
   const views = movies.reduce((sum, m) => sum + m.views, 0);
   const top = [...movies].sort((a, b) => b.views - a.views).slice(0, 8);

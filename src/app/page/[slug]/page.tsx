@@ -1,5 +1,20 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getPageBySlug } from "@/lib/store";
+import { getPageBySlug, getSettings } from "@/lib/store";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const [page, settings] = await Promise.all([getPageBySlug(slug), getSettings()]);
+  if (!page) return { title: settings.siteName };
+  return {
+    title: `${page.title} - ${settings.siteName}`,
+    alternates: { canonical: `/page/${page.slug}` },
+  };
+}
 
 export const dynamic = "force-dynamic";
 
