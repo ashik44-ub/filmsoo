@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import { getSettings, listCategories, listPages } from "@/lib/store";
+import { getSettings, listCategories, listMovies, listPages } from "@/lib/store";
 import { Header, Footer } from "@/components/ui";
 import { siteUrl } from "@/lib/site";
 
@@ -30,10 +30,11 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const [settings, categories, pages] = await Promise.all([
+  const [settings, categories, pages, catalogue] = await Promise.all([
     getSettings(),
     listCategories(),
     listPages(),
+    listMovies({ publishedOnly: true, limit: 1 }),
   ]);
   const footerPages = pages.filter((p) => p.showInFooter);
   return (
@@ -41,16 +42,16 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <head>
         {/* Critical base styles inline: guarantees the dark theme paints
             even if the external stylesheet is delayed or blocked. */}
-        <style>{`body{background:#0b0f17;color:#e6ebf5;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0}a{color:inherit;text-decoration:none}img{max-width:100%}`}</style>
+        <style>{`body{background:#050a2e;color:#f1f5ff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0}a{color:inherit;text-decoration:none}img{max-width:100%}`}</style>
         {/* Bare JS analytics code goes in a script tag; full snippets
             (with their own <script> tags) are rendered raw in the body. */}
         {settings.analyticsCode?.trim() && !settings.analyticsCode.includes("<") && (
           <script dangerouslySetInnerHTML={{ __html: settings.analyticsCode }} />
         )}
       </head>
-      <body>
-        <Header settings={settings} categories={categories} />
-        <main className="mx-auto w-full max-w-7xl px-4">{children}</main>
+      <body id="top">
+        <Header settings={settings} categories={categories} pages={pages} totalCount={catalogue.total} />
+        <main className="mx-auto w-full max-w-[1270px] px-4">{children}</main>
         <Footer settings={settings} pages={footerPages} />
         {settings.analyticsCode?.trim() && settings.analyticsCode.includes("<") && (
           <div dangerouslySetInnerHTML={{ __html: settings.analyticsCode }} />

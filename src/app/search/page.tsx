@@ -42,9 +42,20 @@ export default async function SearchPage({
   return (
     <div className="pb-4">
       <SectionTitle>Search{q ? `: ${q}` : ""}</SectionTitle>
-      <form action="/search" className="mb-5 flex max-w-xl">
-        <input name="q" defaultValue={q} placeholder="Search movies & series…" className="input !rounded-r-none" aria-label="Search" />
-        <button className="btn !rounded-l-none" type="submit">Search</button>
+      <form action="/search" className="relative mb-5 max-w-xl">
+        <input
+          name="q"
+          defaultValue={q}
+          placeholder="Search..."
+          aria-label="Search"
+          className="h-11 w-full rounded-full border border-white/10 bg-[#2a2a2a] pl-5 pr-24 text-[15px] text-white placeholder:text-neutral-400 focus:border-cyan-400 focus:outline-none"
+        />
+        <button
+          type="submit"
+          className="absolute right-1 top-1/2 h-9 -translate-y-1/2 rounded-full bg-blue-600 px-5 text-sm font-bold text-white transition hover:bg-blue-500"
+        >
+          Search
+        </button>
       </form>
       {q && <p className="mb-4 text-sm text-[var(--muted)]">{total} result{total === 1 ? "" : "s"} found</p>}
       {q && items.length === 0 ? (

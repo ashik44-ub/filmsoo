@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getMovieBySlug, getSettings, incrementViews, listCategories, listMovies } from "@/lib/store";
 import { fmtViews } from "@/lib/types";
-import { AdSlot, MovieCard, SectionTitle } from "@/components/ui";
+import { AdSlot, MovieCard, SectionTitle, Sidebar } from "@/components/ui";
 import { siteUrl } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
@@ -38,6 +38,18 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   };
 }
 
+function PanelHeading({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="flex items-center gap-4">
+      <span className="h-px flex-1 bg-gradient-to-r from-transparent to-cyan-400" aria-hidden="true" />
+      <h2 className="rounded-full border border-yellow-400/70 px-6 py-2 text-center font-serif text-xl font-bold text-yellow-400">
+        {children}
+      </h2>
+      <span className="h-px flex-1 bg-gradient-to-l from-transparent to-yellow-400" aria-hidden="true" />
+    </div>
+  );
+}
+
 export default async function MoviePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const movie = await getMovieBySlug(slug);
@@ -47,136 +59,201 @@ export default async function MoviePage({ params }: { params: Promise<{ slug: st
   const [settings, categories] = await Promise.all([getSettings(), listCategories()]);
   const catName = (s: string) => categories.find((c) => c.slug === s)?.name || s;
 
-  let similar = (await listMovies({ publishedOnly: true, category: movie.categories[0], limit: 13 })).items
+  let similar = (await listMovies({ publishedOnly: true, category: movie.categories[0], limit: 9 })).items
     .filter((m) => m.id !== movie.id);
-  if (similar.length < 6) {
-    const more = (await listMovies({ publishedOnly: true, sort: "views", limit: 13 })).items
+  if (similar.length < 8) {
+    const more = (await listMovies({ publishedOnly: true, sort: "views", limit: 9 })).items
       .filter((m) => m.id !== movie.id && !similar.some((s) => s.id === m.id));
     similar = [...similar, ...more];
   }
-  similar = similar.slice(0, 12);
+  similar = similar.slice(0, 8);
 
   const shareUrl = encodeURIComponent(`${siteUrl()}/movie/${movie.slug}`);
   const shareText = encodeURIComponent(movie.title);
   const trailer = youtubeEmbed(movie.trailerUrl);
+  const poster = movie.poster || "https://placehold.co/400x600/131a4a/9aa7c7/png?text=No+Poster";
+
+  const shareBtn =
+    "flex h-9 w-9 items-center justify-center text-[13px] font-extrabold text-white transition hover:brightness-125";
 
   return (
-    <article className="pb-4">
-      <nav className="mt-4 text-xs text-[var(--muted)]">
-        <Link href="/" className="hover:text-[var(--accent2)]">Home</Link>
-        {" > "}
-        <Link href={movie.type === "series" ? "/browse?type=series" : "/browse?type=movie"} className="hover:text-[var(--accent2)]">
-          {movie.type === "series" ? "TV Shows" : "Movies"}
-        </Link>
-        {" > "}
-        <span className="text-[var(--text)]">{movie.title}</span>
-      </nav>
-
-      <div
-        className="mt-3 overflow-hidden rounded-2xl border border-[var(--line)]"
-        style={{
-          background: movie.backdrop
-            ? `linear-gradient(180deg, rgba(11,15,23,.55), rgba(11,15,23,.97) 70%), url("${movie.backdrop.replace(/"/g, "%22")}") center/cover`
-            : "var(--panel)",
-        }}
-      >
-        <div className="flex flex-col gap-5 p-5 sm:flex-row sm:p-7">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={movie.poster || "https://placehold.co/400x600/182034/94a3b8/png?text=No+Poster"}
-            alt={movie.title}
-            width={400}
-            height={600}
-            className="w-44 shrink-0 self-center rounded-xl border border-[var(--line)] sm:self-start"
-          />
-          <div className="min-w-0">
-            <h1 className="text-xl font-black leading-tight sm:text-3xl">{movie.title}</h1>
-            <div className="mt-3 flex flex-wrap items-center gap-2 text-sm text-[var(--muted)]">
-              {movie.rating > 0 && <span className="font-bold text-[var(--accent2)]">★ {movie.rating.toFixed(1)}</span>}
-              <span>{movie.year}</span>
-              {movie.duration && <span>⏱ {movie.duration}</span>}
-              {movie.quality && <span className="chip !text-[var(--accent2)]">{movie.quality}</span>}
-              <span>👁 {fmtViews(movie.views)} views</span>
-            </div>
-            <div className="mt-3 flex flex-wrap gap-2">
-              {movie.categories.map((c) => (
-                <Link key={c} href={`/genre/${c}`} className="chip">{catName(c)}</Link>
-              ))}
-            </div>
-            {movie.synopsis && (
-              <>
-                <h2 className="mt-5 font-bold">Storyline</h2>
-                <p className="mt-1 text-sm leading-relaxed text-[var(--muted)]">{movie.synopsis}</p>
-              </>
-            )}
-            {movie.director && <p className="mt-3 text-sm"><b>Director:</b> <span className="text-[var(--muted)]">{movie.director}</span></p>}
-            {movie.cast && <p className="mt-1 text-sm"><b>Cast:</b> <span className="text-[var(--muted)]">{movie.cast}</span></p>}
-            <div className="mt-4 flex gap-2 text-sm">
-              <a className="chip" target="_blank" rel="noreferrer" href={`https://www.facebook.com/sharer/sharer.php?u=${shareUrl}`}>Share on Facebook</a>
-              <a className="chip" target="_blank" rel="noreferrer" href={`https://twitter.com/intent/tweet?url=${shareUrl}&text=${shareText}`}>Share on Twitter</a>
-              <a className="chip" target="_blank" rel="noreferrer" href={`https://t.me/share/url?url=${shareUrl}&text=${shareText}`}>Telegram</a>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <AdSlot code={settings.adDetailBanner} />
-
-      {movie.watchUrl && (
-        <>
-          <SectionTitle>▶ Watch Online</SectionTitle>
-          <div className="aspect-video w-full overflow-hidden rounded-xl border border-[var(--line)] bg-black">
-            <iframe src={movie.watchUrl} className="h-full w-full" allowFullScreen allow="autoplay; encrypted-media" title={`Watch ${movie.title}`} />
-          </div>
-        </>
-      )}
-
-      {trailer && (
-        <>
-          <SectionTitle>Trailer</SectionTitle>
-          <div className="aspect-video w-full overflow-hidden rounded-xl border border-[var(--line)] bg-black">
-            <iframe src={trailer} className="h-full w-full" allowFullScreen allow="autoplay; encrypted-media" title={`${movie.title} trailer`} />
-          </div>
-        </>
-      )}
-
-      <SectionTitle>↓ Download Links ↓</SectionTitle>
-      {movie.downloads.length === 0 ? (
-        <p className="rounded-xl border border-[var(--line)] bg-[var(--panel)] p-6 text-center text-[var(--muted)]">
-          Download links coming soon.
-        </p>
-      ) : (
-        <table className="dl">
-          <tbody>
-            {movie.downloads.map((d, i) => (
-              <tr key={i}>
-                <td>
-                  {d.note && <div className="text-sm font-semibold">( {d.note} )</div>}
-                  <div className="text-lg font-black">
-                    {d.label} {d.size && <span className="text-[var(--accent2)]">[ {d.size} ]</span>}
+    <div className="-mx-4 bg-black px-4 pb-6">
+      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_300px]">
+        <article className="min-w-0 pt-5">
+          {/* Title panel */}
+          <div className="rounded-2xl bg-gradient-to-br from-[#0f2e35] via-[#10222e] to-[#0b1035] p-5 sm:p-7">
+            <div className="flex flex-col gap-6 sm:flex-row">
+              <div className="mx-auto w-[190px] shrink-0 rounded-xl bg-gradient-to-b from-cyan-400 via-teal-400 to-purple-500 p-[2px] sm:mx-0">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={poster}
+                  alt={movie.title}
+                  width={400}
+                  height={600}
+                  className="aspect-[2/3] w-full rounded-[10px] object-cover"
+                />
+              </div>
+              <div className="min-w-0 flex-1">
+                <h1 className="text-2xl font-extrabold leading-tight text-white sm:text-[28px]">{movie.title}</h1>
+                <span className="mt-3 block h-1 w-16 rounded bg-teal-400" aria-hidden="true" />
+                <div className="mt-4 flex flex-wrap items-center gap-2.5 text-sm">
+                  <span className="rounded-full bg-white/10 px-3.5 py-1 font-semibold text-neutral-100">
+                    Release Date: {movie.year}
+                  </span>
+                  {movie.rating > 0 && <span className="font-bold text-yellow-400">★ {movie.rating.toFixed(1)}</span>}
+                  {movie.duration && <span className="text-neutral-300">⏱ {movie.duration}</span>}
+                  {movie.quality && <span className="font-semibold text-neutral-300">{movie.quality}</span>}
+                  <span className="text-neutral-400">👁 {fmtViews(movie.views)} views</span>
+                </div>
+                {movie.categories.length > 0 && (
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    {movie.categories.map((c) => (
+                      <Link
+                        key={c}
+                        href={`/genre/${c}`}
+                        className="rounded-full bg-red-600 px-3.5 py-1 text-xs font-bold text-white transition hover:bg-red-500"
+                      >
+                        {catName(c)}
+                      </Link>
+                    ))}
                   </div>
-                  {d.url && d.url !== "#" ? (
-                    <a href={d.url} target="_blank" rel="noreferrer nofollow" className="btn small mt-2">
-                      ⬇ Download {d.label}
-                    </a>
-                  ) : (
-                    <span className="chip mt-2 inline-block">Uploading Soon</span>
-                  )}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
-
-      {similar.length > 0 && (
-        <>
-          <SectionTitle>Similar Titles</SectionTitle>
-          <div className="poster-grid">
-            {similar.map((m) => <MovieCard key={m.id} movie={m} />)}
+                )}
+                {movie.synopsis && (
+                  <>
+                    <h2 className="mt-6 font-bold text-white">Storyline</h2>
+                    <p className="mt-1.5 text-sm leading-relaxed text-neutral-300">{movie.synopsis}</p>
+                  </>
+                )}
+                {movie.director && (
+                  <p className="mt-4 text-sm text-neutral-300"><b className="text-white">Director:</b> {movie.director}</p>
+                )}
+                {movie.cast && (
+                  <p className="mt-1 text-sm text-neutral-300"><b className="text-white">Cast:</b> {movie.cast}</p>
+                )}
+              </div>
+            </div>
           </div>
-        </>
-      )}
-    </article>
+
+          <AdSlot code={settings.adDetailBanner} />
+
+          {/* Watch Online */}
+          <section className="mt-8 rounded-2xl bg-gradient-to-r from-cyan-400 via-teal-300 to-yellow-400 p-px">
+            <div className="rounded-2xl bg-black p-5 sm:p-6">
+              <PanelHeading>▶ Watch Online</PanelHeading>
+              <div className="relative mt-5 aspect-video w-full overflow-hidden rounded-xl bg-neutral-950">
+                {movie.watchUrl ? (
+                  <iframe
+                    src={movie.watchUrl}
+                    className="h-full w-full"
+                    allowFullScreen
+                    allow="autoplay; encrypted-media"
+                    title={`Watch ${movie.title}`}
+                  />
+                ) : (
+                  <>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={movie.backdrop || poster}
+                      alt={movie.title}
+                      className="h-full w-full object-cover opacity-70"
+                      width={800}
+                      height={450}
+                    />
+                    <span className="absolute inset-0 flex items-center justify-center">
+                      <span className="flex h-20 w-20 items-center justify-center rounded-full bg-cyan-500 text-3xl text-white shadow-[0_0_32px_rgba(34,211,238,0.65)]">
+                        ▶
+                      </span>
+                    </span>
+                  </>
+                )}
+              </div>
+            </div>
+          </section>
+
+          {trailer && (
+            <section className="mt-8">
+              <PanelHeading>Trailer</PanelHeading>
+              <div className="mt-5 aspect-video w-full overflow-hidden rounded-xl border border-white/10 bg-black">
+                <iframe src={trailer} className="h-full w-full" allowFullScreen allow="autoplay; encrypted-media" title={`${movie.title} trailer`} />
+              </div>
+            </section>
+          )}
+
+          {/* Download links */}
+          <section className="mt-10">
+            <PanelHeading>↓ Download Links ↓</PanelHeading>
+            {movie.downloads.length === 0 ? (
+              <p className="mt-5 rounded-xl border border-white/10 bg-neutral-950 p-6 text-center text-neutral-400">
+                Download links coming soon.
+              </p>
+            ) : (
+              <div className="mt-2 divide-y divide-white/10">
+                {movie.downloads.map((d, i) => (
+                  <div key={i} className="py-5 text-center">
+                    {d.note && <p className="font-serif text-[15px] font-bold text-yellow-400">( {d.note} )</p>}
+                    <p className="mt-1 text-lg font-extrabold text-white">
+                      {d.label}
+                      {d.size && <span className="text-red-500"> [ {d.size} ]</span>}
+                    </p>
+                    {d.url && d.url !== "#" ? (
+                      <a
+                        href={d.url}
+                        target="_blank"
+                        rel="noreferrer nofollow"
+                        className="mt-3 inline-flex items-center gap-2 rounded-md bg-red-600 px-6 py-2.5 font-bold text-white transition hover:bg-red-500"
+                      >
+                        ⬇ Download Now
+                      </a>
+                    ) : (
+                      <span className="mt-3 inline-block rounded-md bg-neutral-800 px-5 py-2 text-sm font-semibold text-neutral-300">
+                        Uploading Soon
+                      </span>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+
+          {/* Share + breadcrumb */}
+          <div className="mt-8 flex flex-wrap items-center gap-2">
+            <span className="mr-1 text-sm font-semibold text-neutral-300">Shared</span>
+            <a className={`${shareBtn} bg-[#1877f2]`} target="_blank" rel="noreferrer" aria-label="Share on Facebook"
+               href={`https://www.facebook.com/sharer/sharer.php?u=${shareUrl}`}>f</a>
+            <a className={`${shareBtn} bg-[#1da1f2]`} target="_blank" rel="noreferrer" aria-label="Share on Twitter"
+               href={`https://twitter.com/intent/tweet?url=${shareUrl}&text=${shareText}`}>𝕏</a>
+            <a className={`${shareBtn} bg-[#e60023]`} target="_blank" rel="noreferrer" aria-label="Share on Pinterest"
+               href={`https://pinterest.com/pin/create/button/?url=${shareUrl}&description=${shareText}`}>P</a>
+            <a className={`${shareBtn} bg-[#25d366]`} target="_blank" rel="noreferrer" aria-label="Share on WhatsApp"
+               href={`https://wa.me/?text=${shareText}%20${shareUrl}`}>✆</a>
+            <a className={`${shareBtn} bg-[#229ed9]`} target="_blank" rel="noreferrer" aria-label="Share on Telegram"
+               href={`https://t.me/share/url?url=${shareUrl}&text=${shareText}`}>✈</a>
+          </div>
+          <nav className="mt-4 text-[13px] text-neutral-500" aria-label="Breadcrumb">
+            <Link href="/" className="transition hover:text-cyan-400">Home</Link>
+            {" › "}
+            <Link
+              href={movie.type === "series" ? "/browse?type=series" : "/browse?type=movie"}
+              className="transition hover:text-cyan-400"
+            >
+              {movie.type === "series" ? "TV Shows" : "Movies"}
+            </Link>
+            {" › "}
+            <span className="text-neutral-300">{movie.title}</span>
+          </nav>
+
+          {similar.length > 0 && (
+            <section>
+              <SectionTitle>Similar Titles</SectionTitle>
+              <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+                {similar.map((m) => <MovieCard key={m.id} movie={m} />)}
+              </div>
+            </section>
+          )}
+        </article>
+
+        <Sidebar />
+      </div>
+    </div>
   );
 }
