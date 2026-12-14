@@ -319,8 +319,11 @@ export async function saveMovie(input: Partial<Movie>): Promise<Movie> {
     featured: Boolean(input.featured),
     trending: Boolean(input.trending),
     status: input.status === "draft" ? "draft" : "published",
-    // Views/createdAt are server-owned; editing must not reset them.
-    views: existing ? existing.views : Math.max(0, Number(input.views) || 0),
+    // Admin can set views explicitly (form sends current value);
+    // createdAt is server-owned and must not reset on edit.
+    views: input.views !== undefined && input.views !== null
+      ? Math.max(0, Number(input.views) || 0)
+      : existing ? existing.views : 0,
     createdAt: existing ? existing.createdAt : input.createdAt || now,
     updatedAt: now,
   };

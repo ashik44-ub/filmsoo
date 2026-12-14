@@ -77,6 +77,11 @@ export default function MovieForm({ initial, categories, platforms = [] }: { ini
           <input className="input" type="number" step="0.1" min="0" max="10" value={form.rating ?? 0}
             onChange={(e) => set("rating", Number(e.target.value))} />
         </div>
+        <div>
+          <label className="field">Views</label>
+          <input className="input" type="number" min="0" value={form.views ?? 0}
+            onChange={(e) => set("views", Number(e.target.value))} />
+        </div>
         {text("Duration / Episodes", "duration", "124 min  or  S01 E01-08")}
         {text("Quality badge", "quality", "HD [Bangla Dubbed]")}
         {text("Language", "language", "Bangla Dubbed")}
