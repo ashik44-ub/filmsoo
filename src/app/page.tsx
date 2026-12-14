@@ -22,7 +22,10 @@ export default async function HomePage() {
   // Category rows like the reference: Bangla Movie / Hindi Movie /
   // Bangla Dubbed first (shown with >=1 title), then other genres (>=2).
   const rowName = (name: string) =>
-    name === "Bangla" ? "Bangla Movie" : name === "Hindi" ? "Hindi Movie" : name;
+    name === "Bangla" ? "Bangla Movie"
+    : name === "Hindi" ? "Hindi Movie"
+    : name === "Bangla Dubbed" ? "Bangali Dubbed"
+    : name;
   const priority = ["bangla", "hindi", "bangla-dubbed"];
   const navCats = categories.filter((c) => c.showInNav);
   const orderedCats = [
@@ -62,7 +65,7 @@ export default async function HomePage() {
         <div className="mt-6 text-center">
           <Link
             href="/browse"
-            className="inline-flex h-[42px] w-[310px] max-w-full items-center justify-center gap-2 rounded-md bg-[#1faa3d] px-6 text-[13px] font-bold uppercase tracking-[0.14em] text-white transition hover:brightness-110"
+            className="inline-flex h-[42px] w-[310px] max-w-full items-center justify-center gap-2 rounded-md border border-green-200/80 bg-gradient-to-b from-[#35c759] via-[#1faa3d] to-[#0f7a28] px-6 text-[13px] font-bold uppercase tracking-[0.14em] text-white shadow-[0_0_14px_rgba(47,191,79,0.45)] transition hover:brightness-110"
           >
             Latest Movies &amp; Series <span aria-hidden="true">➜</span>
           </Link>

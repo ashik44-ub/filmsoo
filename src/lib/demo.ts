@@ -56,7 +56,9 @@ function demoMovie(partial: Partial<Movie> & { title: string; slug: string }): M
       { label: "720p", note: "HD", size: "1.1 GB", url: "#" },
       { label: "480p", note: "SD", size: "450 MB", url: "#" },
     ],
-    screenshots: [],
+    screenshots: [1, 2, 3, 4, 5, 6].map(
+      (i) => `https://picsum.photos/seed/${partial.slug}-${i}/800/450`
+    ),
     featured: false,
     trending: false,
     status: "published",

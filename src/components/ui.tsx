@@ -121,7 +121,7 @@ export function PosterArt({
 export function Header({ settings, howToHref = "/page/about" }: { settings: Settings; howToHref?: string }) {
   const navLink = "text-[15px] font-medium text-[#cbd5e1] transition hover:text-white";
   return (
-    <header className="sticky top-0 z-40 bg-[#111]">
+    <header className="sticky top-0 z-40 bg-[#0a0f2e]">
       <div className="mx-auto flex min-h-16 w-full max-w-[1270px] flex-wrap items-center gap-x-8 gap-y-3 px-4 py-3">
         <Link href="/" className="shrink-0 text-[26px] font-black italic leading-none tracking-tight">
           <LogoText text={settings.logoText} />
@@ -314,6 +314,7 @@ export function MovieCard({
 
 /** Wide 16:9 slider card (home hero row), artwork inset in a navy frame. */
 export function SliderCard({ movie }: { movie: Movie }) {
+  const quality = movie.quality || (movie.language ? `HD [${movie.language}]` : "");
   return (
     <Link
       href={`/movie/${movie.slug}`}
@@ -327,6 +328,7 @@ export function SliderCard({ movie }: { movie: Movie }) {
           className="aspect-video w-full object-cover"
         />
         <span className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/35 to-transparent" />
+        {quality && <span className="badge quality">{quality}</span>}
         <span className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-0 transition duration-200 group-hover:opacity-100">
           <span className="flex h-16 w-16 items-center justify-center rounded-full bg-white/95 text-2xl text-black shadow-lg">▶</span>
         </span>
@@ -399,7 +401,7 @@ export async function Sidebar({ popularOnly = false }: { popularOnly?: boolean }
           <h2 className="mb-4 text-base font-normal text-white">Popular</h2>
           <div className="flex flex-col gap-[22px]">
             {popular.items.map((m) => (
-              <Link key={m.id} href={`/movie/${m.slug}`} className="group relative block overflow-hidden">
+              <Link key={m.id} href={`/movie/${m.slug}`} className="group relative block overflow-hidden rounded-lg">
                 <PosterArt
                   src={isPlaceholderArt(m.backdrop) ? m.poster : m.backdrop}
                   title={m.title}
@@ -410,6 +412,11 @@ export async function Sidebar({ popularOnly = false }: { popularOnly?: boolean }
                 <span className="absolute inset-x-0 bottom-0 p-3">
                   <span className="block truncate text-sm font-normal leading-snug text-white group-hover:text-[#22d3ee]">{m.title}</span>
                   <span className="mt-0.5 block text-xs text-neutral-400">{m.year}</span>
+                  {popularOnly && (m.quality || m.language) && (
+                    <span className="mt-0.5 block text-xs font-semibold text-yellow-400">
+                      {m.quality || `HD [${m.language}]`}
+                    </span>
+                  )}
                 </span>
               </Link>
             ))}
@@ -462,17 +469,17 @@ export async function Sidebar({ popularOnly = false }: { popularOnly?: boolean }
 export function OttCircle({ platform, size = 82 }: { platform: OttPlatform; size?: number }) {
   return (
     <span
-      className="flex shrink-0 items-center justify-center rounded-full p-[2px] transition group-hover:brightness-150"
+      className="flex shrink-0 items-center justify-center rounded-full p-px transition group-hover:brightness-150"
       style={{
         width: size, height: size,
-        background: "linear-gradient(135deg,#e91e9c,#00d4ff)",
+        background: "linear-gradient(135deg,rgba(233,30,156,0.55),rgba(0,212,255,0.55))",
       }}
     >
       {platform.logoUrl ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={platform.logoUrl} alt={platform.name} className="h-full w-full rounded-full object-cover" loading="lazy" />
       ) : (
-        <span className="flex h-full w-full items-center justify-center rounded-full bg-[#0b1035] text-lg font-extrabold text-white">
+        <span className="flex h-full w-full items-center justify-center rounded-full bg-[#070b1f] text-lg font-extrabold text-white">
           {platform.shortText}
         </span>
       )}

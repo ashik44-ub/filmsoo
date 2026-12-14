@@ -32,18 +32,18 @@ export default function GenreCarousel({
           {title}
         </h2>
         <span className="flex shrink-0 items-center gap-2">
-          <Link
-            href={href}
-            className="flex h-[19px] items-center rounded-sm bg-[#4da3e8] px-2 text-[9.5px] font-extrabold uppercase tracking-wider text-white transition hover:brightness-110"
-          >
-            See All
-          </Link>
           <button type="button" aria-label={`Scroll ${title} left`} className={arrow} onClick={() => scrollBy(-1)}>
             ◀
           </button>
           <button type="button" aria-label={`Scroll ${title} right`} className={arrow} onClick={() => scrollBy(1)}>
             ▶
           </button>
+          <Link
+            href={href}
+            className="flex h-[19px] items-center rounded-sm bg-[#4da3e8] px-2 text-[9.5px] font-extrabold uppercase tracking-wider text-white transition hover:brightness-110"
+          >
+            See All
+          </Link>
         </span>
       </div>
       <div

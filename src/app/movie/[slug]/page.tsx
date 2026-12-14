@@ -91,7 +91,7 @@ export default async function MoviePage({ params }: { params: Promise<{ slug: st
           {/* Title panel */}
           <div className="rounded-2xl bg-gradient-to-br from-[#0f2e35] via-[#10222e] to-[#0b1035] p-5 sm:p-7">
             <div className="flex flex-col gap-6 sm:flex-row">
-              <div className="mx-auto w-[190px] shrink-0 rounded-xl bg-gradient-to-b from-cyan-400 via-teal-400 to-purple-500 p-[2px] sm:mx-0">
+              <div className="mx-auto w-[190px] shrink-0 rounded-xl bg-gradient-to-br from-red-600 via-fuchsia-600 to-blue-600 p-[2px] sm:mx-0">
                 <PosterArt
                   src={poster}
                   title={movie.title}
@@ -147,10 +147,12 @@ export default async function MoviePage({ params }: { params: Promise<{ slug: st
                 )}
               </div>
             </div>
-            <div className="mt-5 flex justify-end gap-5 text-[15px] font-semibold">
-              <span className="border-b-2 border-blue-500 pb-1 text-blue-400">Info</span>
-              <a href="#download-links" className="pb-1 text-neutral-400 transition hover:text-white">Links</a>
-            </div>
+          </div>
+
+          {/* Info / Links tabs below the hero card, bottom-left */}
+          <div className="mt-4 flex items-center gap-5 text-[15px] font-semibold">
+            <span className="rounded-md bg-blue-600 px-5 py-1.5 text-white">Info</span>
+            <a href="#download-links" className="text-neutral-300 transition hover:text-white">Links</a>
           </div>
 
           <AdSlot code={settings.adDetailBanner} />
@@ -199,7 +201,7 @@ export default async function MoviePage({ params }: { params: Promise<{ slug: st
                 </h2>
                 <span className="h-px flex-1 bg-gradient-to-l from-transparent to-yellow-400" aria-hidden="true" />
               </div>
-              <div className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+              <div className="mt-5 grid w-full grid-cols-2 gap-2.5 sm:grid-cols-3">
                 {shotImages.map((src, i) => (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
@@ -207,7 +209,13 @@ export default async function MoviePage({ params }: { params: Promise<{ slug: st
                     src={src}
                     alt={`${movie.title} screenshot ${i + 1}`}
                     loading="lazy"
-                    className={`w-full object-cover ${i === 0 && shotImages.length > 2 ? "col-span-2 aspect-video sm:col-span-3" : "aspect-video"}`}
+                    className={`w-full object-cover ${
+                      shotImages.length === 1
+                        ? "col-span-2 aspect-video sm:col-span-3"
+                        : i === 0 && shotImages.length > 2
+                          ? "col-span-2 aspect-video sm:col-span-1 sm:row-span-2 sm:aspect-auto sm:h-full"
+                          : "aspect-video"
+                    }`}
                   />
                 ))}
               </div>
@@ -234,7 +242,9 @@ export default async function MoviePage({ params }: { params: Promise<{ slug: st
               <div className="mt-2 divide-y divide-white/10">
                 {movie.downloads.map((d, i) => (
                   <div key={i} className="py-5 text-center">
-                    {d.note && <p className="font-serif text-[15px] font-bold text-yellow-400">( {d.note} )</p>}
+                    {(d.note || movie.language) && (
+                      <p className="font-serif text-[15px] font-bold text-yellow-400">( {d.note || movie.language} )</p>
+                    )}
                     <p className="mt-1 text-lg font-extrabold text-white">
                       {d.label}
                       {d.size && <span className="text-red-500"> [ {d.size} ]</span>}
@@ -275,8 +285,6 @@ export default async function MoviePage({ params }: { params: Promise<{ slug: st
                href={`https://pinterest.com/pin/create/button/?url=${shareUrl}&description=${shareText}`}>P</a>
             <a className={`${shareBtn} bg-[#25d366]`} target="_blank" rel="noreferrer" aria-label="Share on WhatsApp"
                href={`https://wa.me/?text=${shareText}%20${shareUrl}`}><span className="text-[11px] font-extrabold tracking-tight">WA</span></a>
-            <a className={`${shareBtn} bg-[#229ed9]`} target="_blank" rel="noreferrer" aria-label="Share on Telegram"
-               href={`https://t.me/share/url?url=${shareUrl}&text=${shareText}`}>✈</a>
           </div>
 
           {similar.length > 0 && (
@@ -284,12 +292,17 @@ export default async function MoviePage({ params }: { params: Promise<{ slug: st
               <h2 className="text-[17px] font-semibold text-white">Similar Titles</h2>
               <div className="similar-scroll mt-4 flex gap-3 overflow-x-auto pb-3">
                 {similar.map((m) => (
-                  <Link key={m.id} href={`/movie/${m.slug}`} className="group w-28 shrink-0" title={m.title}>
+                  <Link
+                    key={m.id}
+                    href={`/movie/${m.slug}`}
+                    className="group w-[calc((100%-24px)/3)] shrink-0 sm:w-[calc((100%-60px)/6)]"
+                    title={m.title}
+                  >
                     <PosterArt
                       src={m.poster}
                       title={m.title}
                       showTitle={false}
-                      className="aspect-[2/3] w-28 object-cover transition group-hover:brightness-125"
+                      className="aspect-[2/3] w-full object-cover transition group-hover:brightness-125"
                     />
                   </Link>
                 ))}
