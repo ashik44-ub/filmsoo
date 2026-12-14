@@ -39,6 +39,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="en">
       <head>
+        {/* Critical base styles inline: guarantees the dark theme paints
+            even if the external stylesheet is delayed or blocked. */}
+        <style>{`body{background:#0b0f17;color:#e6ebf5;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0}a{color:inherit;text-decoration:none}img{max-width:100%}`}</style>
         {/* Bare JS analytics code goes in a script tag; full snippets
             (with their own <script> tags) are rendered raw in the body. */}
         {settings.analyticsCode?.trim() && !settings.analyticsCode.includes("<") && (
