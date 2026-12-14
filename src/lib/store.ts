@@ -116,7 +116,13 @@ export async function getSettings(): Promise<Settings> {
     await db();
     const { Setting } = models();
     const doc = await Setting.findOne({ key: "site" }).lean();
-    return { ...defaultSettings, ...((doc?.value as Partial<Settings>) || {}) };
+    const merged = { ...defaultSettings, ...((doc?.value as Partial<Settings>) || {}) };
+    // Empty ad/verification fields fall back to the built-in codes so a
+    // settings doc saved before they existed doesn't blank them out.
+    for (const k of ["adPopunder", "adSocialBar", "adHomeBanner", "adDetailBanner", "googleVerification"] as const) {
+      if (!merged[k]?.trim()) merged[k] = defaultSettings[k];
+    }
+    return merged;
   } catch {
     return { ...defaultSettings };
   }

@@ -80,15 +80,17 @@ export const defaultSettings: Settings = {
   socialTwitter: "",
   socialTelegram: "",
   socialYoutube: "",
-  adPopunder: "",
-  adSocialBar: "",
+  // Adsterra units for filmsoo.vercel.app (website ID 6280014, approved
+  // 2026-12-14). Admin Settings can override these with different codes.
+  adPopunder: `<script data-cfasync="false" src="https://aarems.org/1/406c3c7b1b30ebd5445ac750c44e3337"></script>`,
+  adSocialBar: `<script data-cfasync="false" src="https://bancadeltempoidea.org/14/631dfb71a5a1dea26cb738d5ca9fddf0"></script>`,
   adHeaderBanner: "",
-  adHomeBanner: "",
-  adDetailBanner: "",
+  adHomeBanner: `<script>atOptions={'key':'38e4880f6bdf89460971f1adcffaab05','format':'iframe','height':90,'width':728,'params':{}};</script><script data-cfasync="false" src="https://bancadeltempoidea.org/22/38e4880f6bdf89460971f1adcffaab05"></script>`,
+  adDetailBanner: `<script>atOptions={'key':'38e4880f6bdf89460971f1adcffaab05','format':'iframe','height':90,'width':728,'params':{}};</script><script data-cfasync="false" src="https://bancadeltempoidea.org/22/38e4880f6bdf89460971f1adcffaab05"></script>`,
   adFooterBanner: "",
   seoTitle: "MoviePeak - Enjoy your movies and series totally free",
   seoDescription: "Watch and download Bangla, Hindi and dubbed movies and series in HD quality — 1080p, 720p and 480p.",
-  googleVerification: "",
+  googleVerification: "C_seIMNc0DTbjPNqMRiP2cQKwleHbhlICQ2fG1AeDWc",
   analyticsCode: "",
 };
 
