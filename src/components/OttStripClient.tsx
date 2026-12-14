@@ -58,8 +58,8 @@ export default function OttStripClient({ items }: { items: OttStripItem[] }) {
         key={expanded ? "expanded" : "collapsed"}
         className={
           expanded
-            ? "ott-expand flex flex-wrap justify-center gap-x-4 gap-y-5 pb-2"
-            : "ott-strip flex gap-4 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            ? "ott-expand flex flex-wrap justify-center gap-x-4 gap-y-5 pb-2 pt-2.5"
+            : "ott-strip flex gap-4 overflow-x-auto pb-2 pt-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         }
       >
         {items.map(({ platform: p, count }) => (
