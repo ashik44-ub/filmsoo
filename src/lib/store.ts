@@ -77,9 +77,16 @@ async function maybeSeed() {
     await db();
     const { Movie, Category, Page } = models();
     if ((await Movie.countDocuments()) === 0) {
-      await Category.insertMany(demoCategories.map(({ id, ...rest }) => rest));
-      await Page.insertMany(demoPages.map(({ id, ...rest }) => rest));
-      await Movie.insertMany(demoMovies.map(({ id, ...rest }) => rest));
+      // Upsert by slug so concurrent serverless instances cannot duplicate seed data
+      for (const { id, ...rest } of demoCategories) {
+        await Category.updateOne({ slug: rest.slug }, { $setOnInsert: rest }, { upsert: true });
+      }
+      for (const { id, ...rest } of demoPages) {
+        await Page.updateOne({ slug: rest.slug }, { $setOnInsert: rest }, { upsert: true });
+      }
+      for (const { id, ...rest } of demoMovies) {
+        await Movie.updateOne({ slug: rest.slug }, { $setOnInsert: rest }, { upsert: true });
+      }
     }
   } catch {
     /* seeding is best-effort */
