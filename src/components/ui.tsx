@@ -35,7 +35,55 @@ export function LogoText({ text }: { text: string }) {
 
 export function AdSlot({ code, className = "" }: { code: string; className?: string }) {
   if (!code?.trim()) return null;
-  return <div className={`ad-slot ${className}`} dangerouslySetInnerHTML={{ __html: code }} />;
+  return (
+    <div
+      className={`ad-slot mx-auto flex justify-center text-center [&_iframe]:mx-auto [&_iframe]:block ${className}`}
+      dangerouslySetInnerHTML={{ __html: code }}
+    />
+  );
+}
+
+/** True for empty / placehold.co artwork URLs (demo seed posters). */
+export function isPlaceholderArt(url?: string | null): boolean {
+  return !url || url.includes("placehold.co");
+}
+
+/**
+ * Poster/backdrop artwork. Real URLs render as <img>; placeholder or
+ * empty URLs render a styled gradient block with the title instead of
+ * the tiny-text placehold.co image.
+ */
+export function PosterArt({
+  src,
+  title,
+  className = "",
+  showTitle = true,
+  eager = false,
+}: {
+  src?: string | null;
+  title: string;
+  className?: string;
+  showTitle?: boolean;
+  eager?: boolean;
+}) {
+  if (!isPlaceholderArt(src)) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src={src as string} alt={title} className={className} loading={eager ? undefined : "lazy"} />
+    );
+  }
+  return (
+    <div
+      role="img"
+      aria-label={title}
+      className={`flex flex-col items-center justify-center gap-2 bg-[linear-gradient(150deg,#1b2456_0%,#0b1035_45%,#050a2e_100%)] p-3 text-center ${className}`}
+    >
+      <span className="text-3xl opacity-80" aria-hidden="true">🎬</span>
+      {showTitle && (
+        <span className="line-clamp-3 text-base font-extrabold leading-snug text-white/95">{title}</span>
+      )}
+    </div>
+  );
 }
 
 const CHIP_HUES: [string, string][] = [
@@ -47,7 +95,47 @@ const CHIP_HUES: [string, string][] = [
   ["#38bdf8", "#a855f7"],
 ];
 
-export function Header({
+export function Header({ settings, howToHref = "/page/about" }: { settings: Settings; howToHref?: string }) {
+  const navLink = "text-[15px] font-medium text-white transition hover:text-[#22d3ee]";
+  return (
+    <header className="sticky top-0 z-40 bg-[#111]">
+      <div className="mx-auto flex min-h-16 w-full max-w-[1270px] flex-wrap items-center gap-x-8 gap-y-3 px-4 py-3">
+        <Link href="/" className="shrink-0 text-[26px] font-black italic leading-none tracking-tight">
+          <LogoText text={settings.logoText} />
+        </Link>
+        <nav className="order-3 flex w-full flex-wrap items-center gap-x-7 gap-y-2 lg:order-none lg:w-auto">
+          <Link href="/" className={navLink}>Home</Link>
+          <Link href="/browse?type=movie" className={navLink}>Movies <span aria-hidden="true" className="text-[11px]">▾</span></Link>
+          <Link href="/browse" className={navLink}>Genres <span aria-hidden="true" className="text-[11px]">▾</span></Link>
+          <Link href="/browse?type=series" className={navLink}>TV Shows</Link>
+          <Link href={howToHref} className={navLink}>How to Download</Link>
+        </nav>
+        <form action="/search" className="relative ml-auto w-full max-w-[300px] flex-1 sm:flex-none lg:w-[300px]">
+          <input
+            name="q"
+            placeholder="Search..."
+            aria-label="Search"
+            className="h-11 w-full rounded-md border border-white/10 bg-[#2a2a2a] pl-4 pr-11 text-[15px] text-white placeholder:text-neutral-400 focus:border-[#22d3ee] focus:outline-none"
+          />
+          <button
+            type="submit"
+            aria-label="Search"
+            className="absolute right-1 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-md text-neutral-300 transition hover:text-white"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3.8-3.8" />
+            </svg>
+          </button>
+        </form>
+      </div>
+      <AdSlot code={settings.adHeaderBanner} />
+    </header>
+  );
+}
+
+/** Category chips (one row on desktop) + CTA row, inside the page panel. */
+export function CategoryNav({
   settings,
   categories,
   pages,
@@ -59,99 +147,61 @@ export function Header({
   totalCount: number;
 }) {
   const nav = categories.filter((c) => c.showInNav);
-  const howTo = pages.some((p) => p.slug === "how-to-download")
-    ? "/page/how-to-download"
-    : "/page/about";
   const requestPage = pages.some((p) => p.slug === "contact") ? "/page/contact" : null;
-  const navLink = "text-[15px] font-medium text-white transition hover:text-[#22d3ee]";
   return (
-    <>
-    <header className="sticky top-0 z-40 bg-[#111]">
-      <div className="mx-auto flex min-h-16 w-full max-w-[1270px] flex-wrap items-center gap-x-8 gap-y-3 px-4 py-3">
-        <Link href="/" className="shrink-0 text-[26px] font-black italic leading-none tracking-tight">
-          <LogoText text={settings.logoText} />
-        </Link>
-        <nav className="order-3 flex w-full flex-wrap items-center gap-x-7 gap-y-2 lg:order-none lg:w-auto">
-          <Link href="/" className={navLink}>Home</Link>
-          <Link href="/browse?type=movie" className={navLink}>Movies</Link>
-          <Link href="/browse" className={navLink}>Genres</Link>
-          <Link href="/browse?type=series" className={navLink}>TV Shows</Link>
-          <Link href={howTo} className={navLink}>How to Download</Link>
-        </nav>
-        <form action="/search" className="relative ml-auto w-full max-w-[340px] flex-1 sm:flex-none lg:w-[340px]">
-          <input
-            name="q"
-            placeholder="Search..."
-            aria-label="Search"
-            className="h-11 w-full rounded-full border border-white/10 bg-[#2a2a2a] pl-5 pr-12 text-[15px] text-white placeholder:text-neutral-400 focus:border-[#22d3ee] focus:outline-none"
-          />
-          <button
-            type="submit"
-            aria-label="Search"
-            className="absolute right-1 top-1/2 flex h-9 w-10 -translate-y-1/2 items-center justify-center rounded-full text-neutral-300 transition hover:text-white"
-          >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
-              <circle cx="11" cy="11" r="7" />
-              <path d="m20 20-3.8-3.8" />
-            </svg>
-          </button>
-        </form>
-      </div>
-      <AdSlot code={settings.adHeaderBanner} />
-    </header>
-      {/* Category chips + CTAs */}
-      <div className="mx-auto w-full max-w-[1270px] px-4 pb-1 pt-4">
-        <div className="flex flex-wrap items-center justify-center gap-2.5">
-          {nav.map((c, i) => {
-            const [a, b] = CHIP_HUES[i % CHIP_HUES.length];
-            return (
-              <Link
-                key={c.id}
-                href={`/genre/${c.slug}`}
-                className="chip-nav"
-                style={{
-                  background: `linear-gradient(#0b1035,#0b1035) padding-box, linear-gradient(90deg, ${a}, ${b}) border-box`,
-                }}
-              >
-                {c.name}
-              </Link>
-            );
-          })}
-          {settings.socialTelegram && (
-            <a
-              href={settings.socialTelegram}
-              target="_blank"
-              rel="noreferrer"
-              className="chip-nav !border-0 bg-[#229ed9] font-bold"
+    <div className="pb-1 pt-4">
+      <div className="flex flex-wrap items-center justify-center gap-2 lg:flex-nowrap lg:justify-start lg:overflow-x-auto lg:pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {nav.map((c, i) => {
+          const [a, b] = CHIP_HUES[i % CHIP_HUES.length];
+          return (
+            <Link
+              key={c.id}
+              href={`/genre/${c.slug}`}
+              className="chip-nav shrink-0"
+              style={{
+                background: `linear-gradient(#0b1035,#0b1035) padding-box, linear-gradient(90deg, ${a}, ${b}) border-box`,
+              }}
             >
-              ✈ Telegram
-            </a>
-          )}
-          {requestPage && (
-            <Link href={requestPage} className="chip-nav !border-0 bg-slate-600 font-bold">
-              Movie Request
+              {c.name}
             </Link>
-          )}
-          <Link
-            href="/browse"
-            className="chip-nav relative !border-0 bg-gradient-to-r from-purple-600 to-fuchsia-600 font-bold"
-          >
-            Latest Updates
-            {totalCount > 0 && (
-              <span className="ml-2 rounded-full bg-red-600 px-1.5 py-px text-[11px] font-extrabold leading-none text-white">
-                {totalCount}
-              </span>
-            )}
-          </Link>
-        </div>
+          );
+        })}
       </div>
-    </>
+      <div className="mt-2.5 flex flex-wrap items-center justify-center gap-2.5">
+        {settings.socialTelegram && (
+          <a
+            href={settings.socialTelegram}
+            target="_blank"
+            rel="noreferrer"
+            className="chip-nav !border-0 bg-[#229ed9] px-5 font-bold"
+          >
+            ✈ Telegram
+          </a>
+        )}
+        {requestPage && (
+          <Link href={requestPage} className="chip-nav !border-0 bg-slate-600 px-5 font-bold">
+            Movie Request
+          </Link>
+        )}
+        <Link
+          href="/browse"
+          className="chip-nav relative !border-0 bg-gradient-to-r from-purple-600 to-fuchsia-600 px-5 font-bold"
+        >
+          Latest Updates
+          {totalCount > 0 && (
+            <span className="ml-2 rounded-full bg-red-600 px-1.5 py-px text-[11px] font-extrabold leading-none text-white">
+              {totalCount}
+            </span>
+          )}
+        </Link>
+      </div>
+    </div>
   );
 }
 
 export function Footer({ settings, pages }: { settings: Settings; pages: { slug: string; title: string }[] }) {
   return (
-    <footer className="mx-auto w-full max-w-[1270px] px-4 pb-6 pt-10">
+    <footer className="w-full pb-6 pt-10">
       <AdSlot code={settings.adFooterBanner} />
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2 bg-[#1e1e1e] px-5 py-3.5">
         <p className="text-[13px] text-neutral-400">
@@ -188,16 +238,8 @@ export function MovieCard({ movie }: { movie: Movie; showStory?: boolean }) {
   return (
     <Link href={`/movie/${movie.slug}`} className={`card group ${movie.trending ? "trending-card" : ""}`}>
       <div className="relative overflow-hidden">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={movie.poster || "https://placehold.co/400x600/131a4a/9aa7c7/png?text=No+Poster"}
-          alt={movie.title}
-          className="poster"
-          loading="lazy"
-          width={400}
-          height={600}
-        />
-        {quality && <span className="badge quality">{quality}</span>}
+        <PosterArt src={movie.poster} title={movie.title} className="poster aspect-[2/3] w-full object-cover" />
+        {quality && !movie.trending && <span className="badge quality">{quality}</span>}
         {movie.trending && <span className="badge trending">Trending</span>}
         <span className="badge type">{movie.type === "series" ? "Series" : "Movie"}</span>
         <span className="badge views">👁 {fmtViews(movie.views)}</span>
@@ -222,13 +264,11 @@ export function SliderCard({ movie }: { movie: Movie }) {
       href={`/movie/${movie.slug}`}
       className="group relative block overflow-hidden rounded-2xl border border-cyan-400/60 shadow-[0_0_18px_rgba(34,211,238,0.35)]"
     >
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={movie.backdrop || movie.poster || "https://placehold.co/800x450/131a4a/9aa7c7/png?text=No+Poster"}
-        alt={movie.title}
+      <PosterArt
+        src={isPlaceholderArt(movie.backdrop) ? movie.poster : movie.backdrop}
+        title={movie.title}
+        showTitle={false}
         className="aspect-video w-full object-cover"
-        width={800}
-        height={450}
       />
       <span className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/35 to-transparent" />
       <span className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-0 transition duration-200 group-hover:opacity-100">
@@ -296,22 +336,19 @@ export async function Sidebar() {
     <aside className="min-w-0">
       {popular.items.length > 0 && (
         <>
-          <SectionTitle href="/browse?sort=views">Popular</SectionTitle>
+          <h2 className="mb-4 mt-5 text-xl font-extrabold text-white">Popular</h2>
           <div className="flex flex-col gap-3">
             {popular.items.map((m) => (
               <Link key={m.id} href={`/movie/${m.slug}`} className="group relative block overflow-hidden rounded-lg">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={m.backdrop || m.poster || "https://placehold.co/600x338/131a4a/9aa7c7/png?text=No+Poster"}
-                  alt={m.title}
+                <PosterArt
+                  src={isPlaceholderArt(m.backdrop) ? m.poster : m.backdrop}
+                  title={m.title}
+                  showTitle={false}
                   className="aspect-video w-full object-cover"
-                  loading="lazy"
-                  width={600}
-                  height={338}
                 />
                 <span className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/30 to-transparent" />
                 <span className="absolute inset-x-0 bottom-0 p-3">
-                  <span className="line-clamp-2 text-sm font-bold leading-snug text-white group-hover:text-[#22d3ee]">{m.title}</span>
+                  <span className="block truncate text-sm font-bold leading-snug text-white group-hover:text-[#22d3ee]">{m.title}</span>
                   <span className="mt-0.5 block text-xs text-neutral-400">{m.year}</span>
                 </span>
               </Link>
@@ -320,10 +357,12 @@ export async function Sidebar() {
         </>
       )}
 
+      {counts.some((c) => c.count > 0) && (
+        <>
       <SectionTitle>Genres</SectionTitle>
       <div className="rounded-xl bg-[#0b1035] px-4 py-2">
         <ul className="divide-y divide-white/5">
-          {counts.map((c) => (
+          {counts.filter((c) => c.count > 0).map((c) => (
             <li key={c.id}>
               <Link href={`/genre/${c.slug}`} className="flex items-center gap-2.5 py-2.5 text-sm text-neutral-200 transition hover:text-[#22d3ee]">
                 <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-cyan-400" aria-hidden="true" />
@@ -334,6 +373,8 @@ export async function Sidebar() {
           ))}
         </ul>
       </div>
+        </>
+      )}
 
       {years.length > 0 && (
         <>
@@ -352,5 +393,59 @@ export async function Sidebar() {
         </>
       )}
     </aside>
+  );
+}
+
+const OTT_PLATFORMS: [string, string][] = [
+  ["Netflix", "N"],
+  ["Prime Video", "P"],
+  ["Hoichoi", "H"],
+  ["Chorki", "C"],
+  ["Disney+", "D+"],
+  ["Zee5", "Z5"],
+  ["SonyLIV", "S"],
+  ["Bongo", "B"],
+  ["Bioscope", "Bi"],
+  ["Addatimes", "A"],
+];
+
+/** "WATCH BY OTT" circular platform strip (text badges, no copied logos). */
+export function OttStrip() {
+  return (
+    <section className="pt-5">
+      <div className="mb-4 flex items-center justify-between gap-3">
+        <h2 className="flex items-center gap-2.5 text-lg font-extrabold uppercase tracking-wide text-white">
+          <span className="h-6 w-1 shrink-0 bg-cyan-400" aria-hidden="true" />
+          Watch by OTT
+        </h2>
+        <Link href="/browse" className="shrink-0 text-[13px] font-bold uppercase tracking-wide text-blue-400 transition hover:text-blue-300">
+          All Platforms →
+        </Link>
+      </div>
+      <div className="flex gap-5 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {OTT_PLATFORMS.map(([name, short], i) => {
+          const [a, b] = CHIP_HUES[i % CHIP_HUES.length];
+          return (
+            <Link
+              key={name}
+              href={`/search?q=${encodeURIComponent(name)}`}
+              className="group flex w-[76px] shrink-0 flex-col items-center gap-1.5"
+            >
+              <span
+                className="flex h-[72px] w-[72px] items-center justify-center rounded-full p-[2px] transition group-hover:brightness-150"
+                style={{ background: `linear-gradient(135deg, ${a}, ${b})` }}
+              >
+                <span className="flex h-full w-full items-center justify-center rounded-full bg-[#0b1035] text-lg font-extrabold text-white">
+                  {short}
+                </span>
+              </span>
+              <span className="w-full truncate text-center text-[13px] font-semibold text-neutral-200 group-hover:text-white">
+                {name}
+              </span>
+            </Link>
+          );
+        })}
+      </div>
+    </section>
   );
 }

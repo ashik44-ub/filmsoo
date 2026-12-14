@@ -19,14 +19,21 @@
 }
 
 body {
-  background:
-    radial-gradient(1100px 620px at 50% -120px, var(--bg-glow) 0%, rgba(10, 17, 69, 0) 62%),
-    linear-gradient(180deg, #070d38 0%, var(--bg) 340px, #03061f 100%);
-  background-color: var(--bg);
+  background: #000;
   color: var(--text);
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   min-height: 100vh;
 }
+
+/* Content sits in a deep-navy inset panel on a black page frame
+   (reference layout). Detail pages switch the whole panel to black. */
+.page-panel {
+  background:
+    radial-gradient(1100px 620px at 50% -120px, var(--bg-glow) 0%, rgba(10, 17, 69, 0) 62%),
+    linear-gradient(180deg, #070d38 0%, var(--bg) 340px, #03061f 100%);
+  background-color: var(--bg);
+}
+.page-panel:has(.detail-page) { background: #000; }
 
 /* ---- poster grids (browse / genre / search) ---- */
 .poster-grid {
@@ -59,13 +66,14 @@ body {
   display: block;
 }
 .card.trending-card { border-color: rgba(20, 184, 166, 0.85); }
-.card img.poster {
+.card .poster {
   width: 100%;
   aspect-ratio: 2 / 3;
   object-fit: cover;
   display: block;
   background: var(--panel2);
 }
+.card div.poster { display: flex; }
 .badge {
   position: absolute;
   font-size: 11px;
@@ -76,7 +84,10 @@ body {
   color: #fff;
   max-width: 82%;
 }
-.badge.quality { top: 0; left: 0; background: #d90429; }
+.badge.quality {
+  top: 0; left: 0; background: #d90429;
+  max-width: 62%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
 .badge.trending { top: 0; right: 0; background: #f5c518; color: #000; }
 .badge.type { bottom: 0; left: 0; background: #1d4ed8; }
 .badge.views { bottom: 0; right: 0; background: #15803d; }
@@ -107,14 +118,18 @@ label.field { display: block; font-size: 13px; color: var(--muted); margin-botto
 /* Category pill with gradient border (hue set inline per chip) */
 .chip-nav {
   display: inline-flex; align-items: center; justify-content: center;
-  min-height: 36px; padding: 6px 18px; border-radius: 999px;
+  min-height: 32px; padding: 5px 13px; border-radius: 999px;
   border: 2px solid transparent;
-  color: #fff; font-size: 14px; font-weight: 600; white-space: nowrap;
+  color: #fff; font-size: 13px; font-weight: 600; white-space: nowrap;
   transition: filter 0.15s ease;
 }
 .chip-nav:hover { filter: brightness(1.35); }
 
-.ad-slot { margin: 16px auto; text-align: center; overflow: hidden; }
+.ad-slot {
+  margin: 16px auto; text-align: center; overflow: hidden;
+  display: flex; justify-content: center;
+}
+.ad-slot iframe { margin-left: auto; margin-right: auto; display: block; }
 .ad-slot:empty { display: none; }
 
 table.dl { width: 100%; border-collapse: collapse; }

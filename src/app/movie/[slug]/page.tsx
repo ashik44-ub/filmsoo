@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getMovieBySlug, getSettings, incrementViews, listCategories, listMovies } from "@/lib/store";
 import { fmtViews } from "@/lib/types";
-import { AdSlot, MovieCard, SectionTitle, Sidebar } from "@/components/ui";
+import { AdSlot, MovieCard, PosterArt, SectionTitle, Sidebar, isPlaceholderArt } from "@/components/ui";
 import { siteUrl } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
@@ -66,30 +66,28 @@ export default async function MoviePage({ params }: { params: Promise<{ slug: st
       .filter((m) => m.id !== movie.id && !similar.some((s) => s.id === m.id));
     similar = [...similar, ...more];
   }
-  similar = similar.slice(0, 8);
+  similar = similar.slice(0, 4);
 
   const shareUrl = encodeURIComponent(`${siteUrl()}/movie/${movie.slug}`);
   const shareText = encodeURIComponent(movie.title);
   const trailer = youtubeEmbed(movie.trailerUrl);
-  const poster = movie.poster || "https://placehold.co/400x600/131a4a/9aa7c7/png?text=No+Poster";
+  const poster = movie.poster;
 
   const shareBtn =
     "flex h-9 w-9 items-center justify-center text-[13px] font-extrabold text-white transition hover:brightness-125";
 
   return (
-    <div className="-mx-4 bg-black px-4 pb-6">
+    <div className="detail-page -mx-4 bg-black px-4 pb-6">
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_300px]">
         <article className="min-w-0 pt-5">
           {/* Title panel */}
           <div className="rounded-2xl bg-gradient-to-br from-[#0f2e35] via-[#10222e] to-[#0b1035] p-5 sm:p-7">
             <div className="flex flex-col gap-6 sm:flex-row">
               <div className="mx-auto w-[190px] shrink-0 rounded-xl bg-gradient-to-b from-cyan-400 via-teal-400 to-purple-500 p-[2px] sm:mx-0">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
+                <PosterArt
                   src={poster}
-                  alt={movie.title}
-                  width={400}
-                  height={600}
+                  title={movie.title}
+                  eager
                   className="aspect-[2/3] w-full rounded-[10px] object-cover"
                 />
               </div>
@@ -151,13 +149,11 @@ export default async function MoviePage({ params }: { params: Promise<{ slug: st
                   />
                 ) : (
                   <>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={movie.backdrop || poster}
-                      alt={movie.title}
+                    <PosterArt
+                      src={isPlaceholderArt(movie.backdrop) ? poster : movie.backdrop}
+                      title={movie.title}
+                      showTitle={false}
                       className="h-full w-full object-cover opacity-70"
-                      width={800}
-                      height={450}
                     />
                     <span className="absolute inset-0 flex items-center justify-center">
                       <span className="flex h-20 w-20 items-center justify-center rounded-full bg-cyan-500 text-3xl text-white shadow-[0_0_32px_rgba(34,211,238,0.65)]">

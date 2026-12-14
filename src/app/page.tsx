@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getSettings, listCategories, listMovies } from "@/lib/store";
-import { AdSlot, MovieCard, SectionTitle, Sidebar, SliderCard } from "@/components/ui";
+import { AdSlot, MovieCard, OttStrip, SectionTitle, Sidebar, SliderCard } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
 
@@ -27,6 +27,8 @@ export default async function HomePage() {
   }
 
   return (
+    <>
+    <OttStrip />
     <div className="grid gap-10 pb-4 lg:grid-cols-[minmax(0,1fr)_300px]">
       <div className="min-w-0">
         {slider.length > 0 && (
@@ -39,6 +41,8 @@ export default async function HomePage() {
               <span className="h-2 w-6 rounded-full bg-cyan-400" />
               <span className="h-2 w-2 rounded-full bg-white/30" />
               <span className="h-2 w-2 rounded-full bg-white/30" />
+              <span className="h-2 w-2 rounded-full bg-white/30" />
+              <span className="h-2 w-2 rounded-full bg-white/30" />
             </div>
           </section>
         )}
@@ -46,7 +50,7 @@ export default async function HomePage() {
         <div className="mt-6 text-center">
           <Link
             href="/browse"
-            className="inline-flex w-[320px] max-w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-green-600 to-emerald-500 px-6 py-3 text-[15px] font-extrabold uppercase tracking-wide text-white shadow-[0_6px_24px_rgba(22,163,74,0.45)] transition hover:brightness-110"
+            className="inline-flex w-[320px] max-w-full items-center justify-center gap-2 rounded-lg border border-emerald-300/70 bg-gradient-to-r from-green-600 to-emerald-500 px-6 py-3 text-[15px] font-extrabold uppercase tracking-wide text-white shadow-[0_0_0_2px_rgba(5,10,46,1),0_0_0_4px_rgba(34,197,94,0.55),0_6px_24px_rgba(22,163,74,0.45)] transition hover:brightness-110"
           >
             Latest Movies &amp; Series <span aria-hidden="true">➜</span>
           </Link>
@@ -99,5 +103,6 @@ export default async function HomePage() {
 
       <Sidebar />
     </div>
+    </>
   );
 }
