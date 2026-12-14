@@ -38,7 +38,7 @@ export default async function HomePage() {
               {slider.map((m) => <SliderCard key={m.id} movie={m} />)}
             </div>
             <div className="mt-3 flex items-center justify-center gap-1.5" aria-hidden="true">
-              <span className="h-2 w-6 rounded-full bg-cyan-400" />
+              <span className="h-2 w-6 rounded-full bg-white" />
               <span className="h-2 w-2 rounded-full bg-white/30" />
               <span className="h-2 w-2 rounded-full bg-white/30" />
               <span className="h-2 w-2 rounded-full bg-white/30" />
@@ -62,7 +62,7 @@ export default async function HomePage() {
           <section>
             <SectionTitle href="/browse?sort=views">Trending on {settings.siteName}</SectionTitle>
             <div className={GRID_5}>
-              {trending.items.map((m) => <MovieCard key={m.id} movie={m} />)}
+              {trending.items.map((m) => <MovieCard key={m.id} movie={m} variant="trending" />)}
             </div>
           </section>
         )}
@@ -81,12 +81,15 @@ export default async function HomePage() {
               <div className={GRID_4}>
                 {latest.items.map((m) => <MovieCard key={m.id} movie={m} />)}
               </div>
-              <Link
-                href="/browse"
-                className="mt-5 block bg-[#0b1035] py-3.5 text-center text-[15px] font-bold text-white transition hover:bg-[#131a4a]"
-              >
-                See All →
-              </Link>
+              <div className="mt-6 text-center">
+                <Link
+                  href="/browse"
+                  className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-black px-6 py-2.5 text-[15px] font-bold text-white transition hover:border-white/35"
+                >
+                  <span aria-hidden="true">🎬</span> See All
+                  <span aria-hidden="true" className="flex h-5 w-5 items-center justify-center rounded-full border border-white/50 text-[11px] leading-none">→</span>
+                </Link>
+              </div>
             </>
           )}
         </section>

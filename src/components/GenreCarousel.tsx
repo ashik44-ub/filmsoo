@@ -4,7 +4,7 @@ import { useRef } from "react";
 import Link from "next/link";
 
 /**
- * Genre section as a 5-across horizontal scroll row with ‹ › arrows
+ * Genre section as a 5-across horizontal scroll row with ◀ ▶ arrows
  * beside the SEE ALL button (reference layout). Cards are passed in as
  * server-rendered children, each wrapped in a snap-aligned slot.
  */
@@ -23,27 +23,27 @@ export default function GenreCarousel({
     if (el) el.scrollBy({ left: dir * el.clientWidth * 0.85, behavior: "smooth" });
   };
   const arrow =
-    "flex h-6 w-6 items-center justify-center rounded-sm bg-[#0b1035] text-sm font-bold text-neutral-300 transition hover:bg-sky-500 hover:text-white";
+    "px-0.5 text-[11px] leading-none text-neutral-300 transition hover:text-white";
   return (
     <section>
       <div className="mb-4 mt-9 flex items-center justify-between gap-3">
-        <h2 className="flex items-center gap-2.5 text-xl font-extrabold text-white">
-          <span className="h-6 w-1 shrink-0 bg-cyan-400" aria-hidden="true" />
+        <h2 className="flex items-center gap-2.5 text-lg font-extrabold text-white">
+          <span className="h-5 w-1 shrink-0 bg-cyan-400" aria-hidden="true" />
           {title}
         </h2>
         <span className="flex shrink-0 items-center gap-2">
-          <button type="button" aria-label={`Scroll ${title} left`} className={arrow} onClick={() => scrollBy(-1)}>
-            ‹
-          </button>
-          <button type="button" aria-label={`Scroll ${title} right`} className={arrow} onClick={() => scrollBy(1)}>
-            ›
-          </button>
           <Link
             href={href}
-            className="rounded-sm bg-sky-500 px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wider text-white transition hover:bg-sky-400"
+            className="rounded-sm bg-blue-700 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-white transition hover:bg-blue-600"
           >
             See All
           </Link>
+          <button type="button" aria-label={`Scroll ${title} left`} className={arrow} onClick={() => scrollBy(-1)}>
+            ◀
+          </button>
+          <button type="button" aria-label={`Scroll ${title} right`} className={arrow} onClick={() => scrollBy(1)}>
+            ▶
+          </button>
         </span>
       </div>
       <div

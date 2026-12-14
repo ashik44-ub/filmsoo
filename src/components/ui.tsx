@@ -105,8 +105,8 @@ export function Header({ settings, howToHref = "/page/about" }: { settings: Sett
         </Link>
         <nav className="order-3 flex w-full flex-wrap items-center gap-x-7 gap-y-2 lg:order-none lg:w-auto">
           <Link href="/" className={navLink}>Home</Link>
-          <Link href="/browse?type=movie" className={navLink}>Movies <span aria-hidden="true" className="text-[11px]">▾</span></Link>
-          <Link href="/browse" className={navLink}>Genres <span aria-hidden="true" className="text-[11px]">▾</span></Link>
+          <Link href="/browse?type=movie" className={navLink}>Movies <span aria-hidden="true" className="text-[9px] align-middle">▼</span></Link>
+          <Link href="/browse" className={navLink}>Genres <span aria-hidden="true" className="text-[9px] align-middle">▼</span></Link>
           <Link href="/browse?type=series" className={navLink}>TV Shows</Link>
           <Link href={howToHref} className={navLink}>How to Download</Link>
         </nav>
@@ -152,7 +152,7 @@ export function CategoryNav({
   const requestPage = pages.some((p) => p.slug === "contact") ? "/page/contact" : null;
   return (
     <div className="pb-1 pt-4">
-      <div className="flex flex-wrap items-center justify-center gap-2 lg:flex-nowrap lg:justify-start lg:overflow-x-auto lg:pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div className="flex flex-wrap items-center justify-center gap-2 lg:flex-nowrap lg:justify-between lg:overflow-x-auto lg:pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {nav.map((c, i) => {
           const [a, b] = CHIP_HUES[i % CHIP_HUES.length];
           return (
@@ -206,10 +206,10 @@ export function Footer({ settings, pages }: { settings: Settings; pages: { slug:
     <footer className="-mx-4 mt-10 w-[calc(100%+2rem)]">
       <AdSlot code={settings.adFooterBanner} />
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2 bg-[#1e1e1e] px-5 py-3.5">
-        <p className="text-[13px] text-neutral-400">
+        <p className="text-[13px] font-medium text-neutral-300">
           © {new Date().getFullYear()} {settings.siteName}. All rights reserved.
         </p>
-        <nav className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-neutral-400">
+        <nav className="flex flex-wrap items-center gap-x-3.5 gap-y-1 text-xs text-neutral-500">
           {pages.map((p) => (
             <Link key={p.slug} href={`/page/${p.slug}`} className="transition hover:text-white">
               {p.title}
@@ -228,21 +228,32 @@ export function Footer({ settings, pages }: { settings: Settings; pages: { slug:
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 15 7-7 7 7" /></svg>
         </a>
         {settings.footerText && (
-          <p className="w-full text-xs leading-relaxed text-neutral-500">{settings.footerText}</p>
+          <p className="w-full text-[11px] leading-relaxed text-neutral-600">{settings.footerText}</p>
         )}
       </div>
     </footer>
   );
 }
 
-export function MovieCard({ movie }: { movie: Movie; showStory?: boolean }) {
+export function MovieCard({
+  movie,
+  variant = "default",
+}: {
+  movie: Movie;
+  showStory?: boolean;
+  /** "trending" = inside the Trending section: yellow Trending badge,
+   *  no red quality badge. Everywhere else trending titles show the
+   *  red quality badge like normal cards. */
+  variant?: "trending" | "default";
+}) {
   const quality = movie.quality || (movie.language ? `HD [${movie.language}]` : "");
+  const inTrending = variant === "trending" && movie.trending;
   return (
-    <Link href={`/movie/${movie.slug}`} className={`card group ${movie.trending ? "trending-card" : ""}`}>
+    <Link href={`/movie/${movie.slug}`} className="card group">
       <div className="relative overflow-hidden">
         <PosterArt src={movie.poster} title={movie.title} className="poster aspect-[2/3] w-full object-cover" />
-        {quality && !movie.trending && <span className="badge quality">{quality}</span>}
-        {movie.trending && <span className="badge trending">Trending</span>}
+        {quality && !inTrending && <span className="badge quality">{quality}</span>}
+        {inTrending && <span className="badge trending">Trending</span>}
         <span className="badge type">{movie.type === "series" ? "Series" : "Movie"}</span>
         <span className="badge views">👁 {fmtViews(movie.views)}</span>
         <span className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-0 transition duration-200 group-hover:opacity-100">
@@ -250,7 +261,10 @@ export function MovieCard({ movie }: { movie: Movie; showStory?: boolean }) {
         </span>
       </div>
       <div className="bg-[#111] px-2 pb-3 pt-2 text-center">
-        <p className="text-xs font-semibold text-green-500">🕐 {relTime(movie.createdAt)}</p>
+        <p className="flex items-center justify-center gap-1 text-xs font-semibold text-green-500">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+          {relTime(movie.createdAt)}
+        </p>
         <h3 className="mt-1 line-clamp-2 min-h-10 text-sm font-bold leading-snug text-white group-hover:text-[#22d3ee] sm:text-[15px]">
           {movie.title}
         </h3>
@@ -306,8 +320,8 @@ export function Pagination({ page, totalPages, base }: { page: number; totalPage
 export function SectionTitle({ children, href, actions }: { children: React.ReactNode; href?: string; actions?: React.ReactNode }) {
   return (
     <div className="mb-4 mt-9 flex items-center justify-between gap-3">
-      <h2 className="flex items-center gap-2.5 text-xl font-extrabold text-white">
-        <span className="h-6 w-1 shrink-0 bg-cyan-400" aria-hidden="true" />
+      <h2 className="flex items-center gap-2.5 text-lg font-extrabold text-white">
+        <span className="h-5 w-1 shrink-0 bg-cyan-400" aria-hidden="true" />
         {children}
       </h2>
       <span className="flex shrink-0 items-center gap-2">
@@ -315,7 +329,7 @@ export function SectionTitle({ children, href, actions }: { children: React.Reac
         {href && (
           <Link
             href={href}
-            className="rounded-sm bg-sky-500 px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wider text-white transition hover:bg-sky-400"
+            className="rounded-sm bg-blue-700 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-white transition hover:bg-blue-600"
           >
             See All
           </Link>
@@ -343,8 +357,7 @@ export async function Sidebar() {
     <aside className="min-w-0 pt-5 lg:border-l lg:border-[#1e2a6b] lg:pl-6">
       {popular.items.length > 0 && (
         <>
-          <h2 className="text-xl font-extrabold text-white">Popular</h2>
-          <div className="mb-4 mt-2 h-1 w-full bg-gradient-to-r from-red-500 via-yellow-400 via-40% to-cyan-400" aria-hidden="true" />
+          <h2 className="mb-4 text-lg font-extrabold text-white">Popular</h2>
           <div className="flex flex-col gap-3">
             {popular.items.map((m) => (
               <Link key={m.id} href={`/movie/${m.slug}`} className="group relative block overflow-hidden rounded-lg">
@@ -372,17 +385,14 @@ export async function Sidebar() {
 
       {counts.some((c) => c.count > 0) && (
         <>
-          <h2 className="mb-1 mt-9 flex items-center gap-1.5 text-xl font-extrabold text-white">
-            Genres <span aria-hidden="true" className="text-sm text-neutral-400">⌄</span>
+          <h2 className="mb-1 mt-9 flex items-center justify-between text-[17px] font-extrabold text-neutral-400">
+            Genres <span aria-hidden="true" className="text-xs">▼</span>
           </h2>
           <ul className="divide-y divide-[#1e2a6b]/70">
             {counts.filter((c) => c.count > 0).map((c) => (
               <li key={c.id}>
-                <Link href={`/genre/${c.slug}`} className="flex items-center gap-2.5 py-2.5 text-sm text-neutral-200 transition hover:text-[#22d3ee]">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-cyan-400" aria-hidden="true">
-                    <path d="M12.6 2.6 21.4 11.4a2 2 0 0 1 0 2.8l-7.2 7.2a2 2 0 0 1-2.8 0L2.6 12.6A2 2 0 0 1 2 11.2V4a2 2 0 0 1 2-2h7.2a2 2 0 0 1 1.4.6Z" />
-                    <circle cx="7.5" cy="7.5" r="1" fill="currentColor" />
-                  </svg>
+                <Link href={`/genre/${c.slug}`} className="flex items-center gap-2.5 py-2.5 text-sm text-[#8b96b8] transition hover:text-[#22d3ee]">
+                  <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-neutral-500" aria-hidden="true" />
                   <span className="min-w-0 flex-1 truncate">{c.name}</span>
                   <span className="text-[13px] text-neutral-500">{c.count}</span>
                 </Link>
@@ -394,8 +404,8 @@ export async function Sidebar() {
 
       {years.length > 0 && (
         <>
-          <h2 className="mb-4 mt-9 flex items-center gap-1.5 text-xl font-extrabold text-white">
-            Release year <span aria-hidden="true" className="text-sm text-neutral-400">⌄</span>
+          <h2 className="mb-4 mt-9 flex items-center justify-between text-[17px] font-extrabold text-neutral-400">
+            Release year <span aria-hidden="true" className="text-xs">▼</span>
           </h2>
           <div className="grid grid-cols-3 gap-2">
             {years.map((y) => (
@@ -436,11 +446,11 @@ export function OttStrip() {
           <span className="h-6 w-1 shrink-0 bg-cyan-400" aria-hidden="true" />
           Watch by OTT
         </h2>
-        <Link href="/browse" className="shrink-0 rounded-sm bg-sky-500 px-3 py-1.5 text-[11px] font-extrabold uppercase tracking-wider text-white transition hover:bg-sky-400">
+        <Link href="/browse" className="shrink-0 rounded-sm bg-blue-700 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider text-white transition hover:bg-blue-600">
           All Platforms →
         </Link>
       </div>
-      <div className="flex gap-4 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div className="ott-strip flex gap-4 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {OTT_PLATFORMS.map(([name, short], i) => {
           const [a, b] = CHIP_HUES[i % CHIP_HUES.length];
           return (
@@ -451,7 +461,7 @@ export function OttStrip() {
             >
               <span
                 className="flex h-[84px] w-[84px] items-center justify-center rounded-full p-[2px] transition group-hover:brightness-150"
-                style={{ background: `linear-gradient(135deg, ${a}, ${b})` }}
+                style={{ background: `conic-gradient(from 210deg, ${a}, ${b}, ${a})` }}
               >
                 <span className="flex h-full w-full items-center justify-center rounded-full bg-[#0b1035] text-lg font-extrabold text-white">
                   {short}

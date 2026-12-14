@@ -4,7 +4,7 @@
 
 :root {
   --bg: #060b36;
-  --bg-glow: #16237a;
+  --bg-glow: #1d2f9e;
   --panel: #0b1035;
   --panel2: #131a4a;
   --line: #232a5e;
@@ -29,8 +29,8 @@ body {
    (reference layout). Detail pages switch the whole panel to black. */
 .page-panel {
   background:
-    radial-gradient(1200px 700px at 50% -140px, var(--bg-glow) 0%, rgba(22, 35, 122, 0) 64%),
-    linear-gradient(180deg, #0d1660 0%, var(--bg) 380px, #04082a 100%);
+    radial-gradient(1100px 620px at 50% -120px, rgba(29, 47, 158, 0.95) 0%, rgba(29, 47, 158, 0) 68%),
+    linear-gradient(180deg, #101c72 0%, var(--bg) 420px, #04082a 100%);
   background-color: var(--bg);
 }
 .page-panel:has(.detail-page) { background: #000; }
@@ -65,7 +65,6 @@ body {
   overflow: hidden;
   display: block;
 }
-.card.trending-card { border-color: rgba(20, 184, 166, 0.85); }
 .card .poster {
   width: 100%;
   aspect-ratio: 2 / 3;
@@ -118,7 +117,7 @@ label.field { display: block; font-size: 13px; color: var(--muted); margin-botto
 /* Category pill with gradient border (hue set inline per chip) */
 .chip-nav {
   display: inline-flex; align-items: center; justify-content: center;
-  min-height: 32px; padding: 5px 13px; border-radius: 999px;
+  min-height: 38px; padding: 8px 16px; border-radius: 999px;
   border: 2px solid transparent;
   color: #fff; font-size: 13px; font-weight: 600; white-space: nowrap;
   transition: filter 0.15s ease;
@@ -140,3 +139,9 @@ table.dl td { border: 1px solid var(--line); padding: 12px; background: var(--pa
 
 /* Accessibility: visible keyboard focus */
 :focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+
+/* OTT strip: clipped circle fades out at the right edge */
+.ott-strip {
+  -webkit-mask-image: linear-gradient(to right, #000 88%, transparent 100%);
+  mask-image: linear-gradient(to right, #000 88%, transparent 100%);
+}
