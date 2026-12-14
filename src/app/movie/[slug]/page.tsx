@@ -47,7 +47,7 @@ export default async function MoviePage({ params }: { params: Promise<{ slug: st
   }
   similar = similar.slice(0, 12);
 
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "";
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "");
   const shareUrl = encodeURIComponent(`${siteUrl}/movie/${movie.slug}`);
   const shareText = encodeURIComponent(movie.title);
   const trailer = youtubeEmbed(movie.trailerUrl);
