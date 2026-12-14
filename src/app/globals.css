@@ -117,7 +117,7 @@ label.field { display: block; font-size: 13px; color: var(--muted); margin-botto
 /* Category pill with gradient border (hue set inline per chip) */
 .chip-nav {
   display: inline-flex; align-items: center; justify-content: center;
-  min-height: 38px; padding: 8px 16px; border-radius: 999px;
+  min-height: 36px; padding: 7px 12px; border-radius: 999px;
   border: 2px solid transparent;
   color: #fff; font-size: 13px; font-weight: 600; white-space: nowrap;
   transition: filter 0.15s ease;
