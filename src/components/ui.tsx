@@ -119,18 +119,53 @@ export function PosterArt({
 }
 
 
-export function Header({ settings, howToHref = "/page/about" }: { settings: Settings; howToHref?: string }) {
+export function Header({
+  settings,
+  howToHref = "/page/about",
+  categories = [],
+}: {
+  settings: Settings;
+  howToHref?: string;
+  categories?: Category[];
+}) {
   const navLink = "text-[15px] font-medium text-[#cbd5e1] transition hover:text-white";
+  const dropWrap = "group relative";
+  const dropLabel = `${navLink} inline-flex cursor-pointer items-center gap-1 group-hover:text-blue-400`;
+  const dropMenu =
+    "invisible absolute left-0 top-full z-50 min-w-[190px] translate-y-1 pt-2 opacity-0 transition duration-200 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100";
+  const dropInner = "overflow-hidden rounded-md bg-black/90 py-1.5 shadow-2xl backdrop-blur";
+  const dropItem = "block px-4 py-2 text-sm font-medium text-neutral-200 transition hover:bg-white/10 hover:text-blue-400";
+  const genreCats = categories.filter((c) => c.showInNav);
   return (
-    <header className="sticky top-0 z-40 bg-[#0a0f2e]">
+    <header className="relative z-40 bg-[#0a0f2e]">
       <div className="mx-auto flex min-h-16 w-full max-w-[1270px] flex-wrap items-center gap-x-8 gap-y-3 px-4 py-3">
         <Link href="/" className="shrink-0 text-[26px] font-black italic leading-none tracking-tight">
           <LogoText text={settings.logoText} />
         </Link>
         <nav className="order-3 flex w-full flex-wrap items-center gap-x-7 gap-y-2 lg:order-none lg:w-auto">
           <Link href="/" className={navLink}>Home</Link>
-          <Link href="/browse?type=movie" className={navLink}>Movies <span aria-hidden="true" className="text-[9px] align-middle">▼</span></Link>
-          <Link href="/browse" className={navLink}>Genres <span aria-hidden="true" className="text-[9px] align-middle">▼</span></Link>
+          <span className={dropWrap}>
+            <Link href="/browse?type=movie" className={dropLabel}>Movies <span aria-hidden="true" className="text-[9px] align-middle">▼</span></Link>
+            <span className={dropMenu}>
+              <span className={dropInner + " block"}>
+                <Link href="/browse?type=movie" className={dropItem}>Movies</Link>
+                <Link href="/browse?type=series" className={dropItem}>TV Shows</Link>
+                <Link href="/browse?sort=views" className={dropItem}>Trending</Link>
+              </span>
+            </span>
+          </span>
+          <span className={dropWrap}>
+            <Link href="/browse" className={dropLabel}>Genres <span aria-hidden="true" className="text-[9px] align-middle">▼</span></Link>
+            {genreCats.length > 0 && (
+              <span className={dropMenu}>
+                <span className={dropInner + " block max-h-[70vh] overflow-y-auto"}>
+                  {genreCats.map((c) => (
+                    <Link key={c.id} href={`/genre/${c.slug}`} className={dropItem}>{c.name}</Link>
+                  ))}
+                </span>
+              </span>
+            )}
+          </span>
           <Link href="/browse?type=series" className={navLink}>TV Shows</Link>
           <Link href={howToHref} className={navLink}>How to Download</Link>
         </nav>
@@ -195,21 +230,21 @@ export function CategoryNav({
         <a
           href={settings.socialTelegram || "/page/contact"}
           {...(settings.socialTelegram ? { target: "_blank", rel: "noreferrer" } : {})}
-          className="inline-flex h-[38px] min-w-[155px] items-center justify-center gap-2 rounded-lg bg-[#229ed9] px-5 text-sm font-bold text-white transition hover:brightness-110"
+          className="inline-flex h-[38px] min-w-[155px] items-center justify-center gap-2 rounded-lg bg-[#229ed9] px-5 text-sm font-bold text-white shadow-[0_0_16px_rgba(34,158,217,0.55)] transition duration-300 hover:-translate-y-0.5 hover:scale-[1.02] hover:brightness-110 hover:shadow-[0_0_26px_rgba(34,158,217,0.85)]"
         >
           <PlaneIcon /> Telegram
         </a>
         {requestPage && (
           <Link
             href={requestPage}
-            className="inline-flex h-[38px] min-w-[155px] items-center justify-center gap-2 rounded-lg bg-gradient-to-b from-[#3a4a7d] to-[#232f52] px-5 text-sm font-bold text-white transition hover:brightness-125"
+            className="inline-flex h-[38px] min-w-[155px] items-center justify-center gap-2 rounded-lg bg-gradient-to-b from-[#3a4a7d] to-[#232f52] px-5 text-sm font-bold text-white shadow-[0_0_16px_rgba(74,100,180,0.5)] transition duration-300 hover:-translate-y-0.5 hover:scale-[1.02] hover:brightness-125 hover:shadow-[0_0_26px_rgba(74,100,180,0.8)]"
           >
             <FacebookIcon /> Movie Request
           </Link>
         )}
         <Link
           href="/browse"
-          className="relative inline-flex h-[38px] min-w-[155px] items-center justify-center gap-2 rounded-lg bg-[#8b1fd8] px-5 text-sm font-bold text-white transition hover:brightness-110"
+          className="relative inline-flex h-[38px] min-w-[155px] items-center justify-center gap-2 rounded-lg bg-[#8b1fd8] px-5 text-sm font-bold text-white shadow-[0_0_16px_rgba(139,31,216,0.55)] transition duration-300 hover:-translate-y-0.5 hover:scale-[1.02] hover:brightness-110 hover:shadow-[0_0_26px_rgba(139,31,216,0.85)]"
         >
           <ClockIcon size={16} /> Latest Updates
           {(
@@ -291,21 +326,18 @@ export function MovieCard({
         {inTrending && <span className="badge trending">Trending</span>}
         <span className="badge type">{movie.type === "series" ? "Series" : "Movie"}</span>
         <span className="badge views inline-flex items-center gap-1"><EyeIcon /> {fmtViews(movie.views)}</span>
-        <span className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-0 transition duration-200 group-hover:opacity-100">
-          <span className="flex h-14 w-14 items-center justify-center rounded-full bg-white/95 text-xl text-black shadow-lg">▶</span>
-        </span>
-        {movie.rating > 0 && (
-          <span className="pointer-events-none absolute left-1/2 top-2 -translate-x-1/2 rounded-full bg-black/85 px-2.5 py-0.5 text-xs font-extrabold text-yellow-400 opacity-0 transition duration-200 group-hover:opacity-100">
-            ★ {movie.rating.toFixed(1)}
+        <span className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center">
+          <span className="flex h-[50px] w-[50px] scale-75 items-center justify-center rounded-full bg-white opacity-0 shadow-lg transition duration-300 group-hover:scale-100 group-hover:opacity-100">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="#000" aria-hidden="true" className="ml-0.5"><path d="M6 4.5v15l13-7.5Z" /></svg>
           </span>
-        )}
+        </span>
       </div>
       <div className="bg-[#161616] px-2 pb-3 pt-2 text-center">
         <p className="flex items-center justify-center gap-1 text-xs font-semibold text-green-500">
 <ClockIcon />
           {relTime(movie.createdAt)}
         </p>
-        <h3 className="mt-1 line-clamp-2 min-h-10 text-sm font-semibold leading-snug text-white group-hover:text-[#22d3ee]">
+        <h3 className="mt-1 line-clamp-2 min-h-10 text-sm font-semibold leading-snug text-white">
           {movie.title}
         </h3>
       </div>

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getSettings, listCategories, listMovies } from "@/lib/store";
 import { AdSlot, MovieCard, OttStrip, SectionTitle, Sidebar, SiteCategoryNav, SliderCard } from "@/components/ui";
 import GenreCarousel, { CarouselSlot } from "@/components/GenreCarousel";
+import HeroSlider from "@/components/HeroSlider";
 
 export const dynamic = "force-dynamic";
 
@@ -14,10 +15,10 @@ export default async function HomePage() {
   const [trending, latest, featured] = await Promise.all([
     listMovies({ publishedOnly: true, trending: true, sort: "views", limit: 10 }),
     listMovies({ publishedOnly: true, limit: 12 }),
-    listMovies({ publishedOnly: true, featured: true, limit: 2 }),
+    listMovies({ publishedOnly: true, featured: true, limit: 10 }),
   ]);
   const sliderPool = [...featured.items, ...trending.items, ...latest.items];
-  const slider = sliderPool.filter((m, i) => sliderPool.findIndex((x) => x.id === m.id) === i).slice(0, 2);
+  const slider = sliderPool.filter((m, i) => sliderPool.findIndex((x) => x.id === m.id) === i).slice(0, 10);
 
   // Category rows like the reference: Bangla Movie / Hindi Movie /
   // Bangla Dubbed first (shown with >=1 title), then other genres (>=2).
@@ -49,23 +50,16 @@ export default async function HomePage() {
         {slider.length > 0 && (
           <section className="pt-5">
             <h1 className="sr-only">{settings.siteName} — {settings.tagline}</h1>
-            <div className="grid gap-4 sm:grid-cols-2">
+            <HeroSlider>
               {slider.map((m) => <SliderCard key={m.id} movie={m} />)}
-            </div>
-            <div className="mt-3 flex items-center justify-center gap-1.5" aria-hidden="true">
-              <span className="h-2 w-6 rounded-full bg-white" />
-              <span className="h-2 w-2 rounded-full bg-white/30" />
-              <span className="h-2 w-2 rounded-full bg-white/30" />
-              <span className="h-2 w-2 rounded-full bg-white/30" />
-              <span className="h-2 w-2 rounded-full bg-white/30" />
-            </div>
+            </HeroSlider>
           </section>
         )}
 
         <div className="mt-6 text-center">
           <Link
             href="/browse"
-            className="inline-flex h-[42px] w-[310px] max-w-full items-center justify-center gap-2 rounded-md border border-green-200/80 bg-gradient-to-b from-[#35c759] via-[#1faa3d] to-[#0f7a28] px-6 text-[13px] font-bold uppercase tracking-[0.14em] text-white shadow-[0_0_14px_rgba(47,191,79,0.45)] transition hover:brightness-110"
+            className="inline-flex h-[42px] w-[310px] max-w-full items-center justify-center gap-2 rounded-md border border-green-200/80 bg-gradient-to-b from-[#35c759] via-[#1faa3d] to-[#0f7a28] px-6 text-[13px] font-bold uppercase tracking-[0.14em] text-white shadow-[0_0_14px_rgba(47,191,79,0.45)] transition duration-300 hover:-translate-y-0.5 hover:brightness-110 hover:shadow-[0_0_26px_rgba(47,191,79,0.8)]"
           >
             Latest Movies &amp; Series <span aria-hidden="true">➜</span>
           </Link>
@@ -98,7 +92,7 @@ All Movies &amp; Web Series
               <div className="mt-6 text-center">
                 <Link
                   href="/browse"
-                  className="inline-flex h-[62px] w-[230px] items-center justify-between gap-3 rounded-full border border-white/15 bg-black py-2 pl-2.5 pr-2 text-[16px] font-bold text-white shadow-[0_10px_30px_rgba(0,0,0,0.55)] transition hover:border-white/35"
+                  className="group inline-flex h-[62px] w-[230px] items-center justify-between gap-3 rounded-full border border-white/15 bg-black py-2 pl-2.5 pr-2 text-[16px] font-bold text-white shadow-[0_10px_30px_rgba(0,0,0,0.55)] transition duration-300 hover:-translate-y-0.5 hover:border-white/35 hover:shadow-[0_14px_36px_rgba(255,60,0,0.4)]"
                 >
                   <span aria-hidden="true" className="flex h-[46px] w-[46px] shrink-0 items-center justify-center rounded-full bg-[#ff1a1a] shadow-[0_0_18px_rgba(255,26,26,0.75)]">
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="1.8" aria-hidden="true">
@@ -107,7 +101,7 @@ All Movies &amp; Web Series
                     </svg>
                   </span>
                   See All
-                  <span aria-hidden="true" className="flex h-[46px] w-[46px] shrink-0 items-center justify-center rounded-full bg-[#1c1c22] text-[18px] leading-none text-white">→</span>
+                  <span aria-hidden="true" className="flex h-[46px] w-[46px] shrink-0 items-center justify-center rounded-full bg-[#1c1c22] text-[18px] leading-none text-white transition duration-300 group-hover:bg-[#ff1a1a]">→</span>
                 </Link>
               </div>
             </>

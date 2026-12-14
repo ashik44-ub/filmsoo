@@ -121,9 +121,9 @@ label.field { display: block; font-size: 13px; color: var(--muted); margin-botto
   min-height: 32px; padding: 5px 11px; border-radius: 999px;
   border: 2px solid transparent;
   color: #fff; font-size: 13px; font-weight: 600; white-space: nowrap;
-  transition: filter 0.15s ease;
+  transition: filter 0.25s ease;
 }
-.chip-nav:hover { filter: brightness(1.35); }
+.chip-nav:hover { filter: brightness(1.6); }
 
 .ad-slot {
   margin: 16px auto; text-align: center; overflow: hidden;
@@ -159,3 +159,48 @@ table.dl td { border: 1px solid var(--line); padding: 12px; background: var(--pa
   to { opacity: 1; transform: translateY(0); }
 }
 .ott-expand { animation: ott-expand-in 0.25s ease both; }
+
+/* ---- reference-style animations ---- */
+/* Hero slider: slide width drives the track transform (1 mobile / 2 desktop) */
+.hero-track { --hero-slide: 100%; will-change: transform; }
+@media (min-width: 640px) { .hero-track { --hero-slide: 50%; } }
+
+/* Movie card hover: poster zooms + blurs/darkens, play button fades in */
+.card .poster {
+  transition: transform 0.3s ease, filter 0.3s ease;
+}
+.card:hover .poster {
+  transform: scale(1.08);
+  filter: blur(2px) brightness(0.6);
+}
+
+/* Download button: folded-corner peel, top-left, grows on hover */
+.dl-btn {
+  position: relative;
+  overflow: hidden;
+  transition: filter 0.25s ease;
+}
+.dl-btn::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  background: linear-gradient(135deg, #141414 50%, rgba(255, 255, 255, 0.5) 50%);
+  transition: width 0.25s ease, height 0.25s ease;
+  pointer-events: none;
+}
+.dl-btn:hover { filter: brightness(1.25); }
+.dl-btn:hover::before { width: 16px; height: 16px; }
+
+/* Respect reduced-motion: kill CSS animations/transitions
+   (JS autoplay checks the same media query separately). */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

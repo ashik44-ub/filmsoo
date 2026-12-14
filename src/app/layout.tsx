@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import { getSettings, listPages } from "@/lib/store";
+import { getSettings, listCategories, listPages } from "@/lib/store";
+import BackToTop from "@/components/BackToTop";
 import { Header, Footer } from "@/components/ui";
 import { siteUrl } from "@/lib/site";
 
@@ -30,7 +31,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const [settings, pages] = await Promise.all([getSettings(), listPages()]);
+  const [settings, pages, categories] = await Promise.all([getSettings(), listPages(), listCategories()]);
   const footerPages = pages.filter((p) => p.showInFooter);
   return (
     <html lang="en">
@@ -47,6 +48,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body id="top">
         <Header
           settings={settings}
+          categories={categories}
           howToHref={pages.some((p) => p.slug === "how-to-download") ? "/page/how-to-download" : "/page/about"}
         />
         <div className="page-panel mx-auto w-full max-w-[1270px] px-4">
@@ -59,6 +61,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         {settings.adPopunder?.trim() && (
           <div dangerouslySetInnerHTML={{ __html: settings.adPopunder }} />
         )}
+        <BackToTop />
         {settings.adSocialBar?.trim() && (
           <div dangerouslySetInnerHTML={{ __html: settings.adSocialBar }} />
         )}

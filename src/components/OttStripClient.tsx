@@ -7,7 +7,7 @@ import type { OttPlatform } from "@/lib/types";
 export function OttCircle({ platform, size = 82 }: { platform: OttPlatform; size?: number }) {
   return (
     <span
-      className="flex shrink-0 items-center justify-center rounded-full p-px transition group-hover:brightness-150"
+      className="flex shrink-0 items-center justify-center rounded-full p-px transition duration-300 group-hover:scale-[1.06] group-hover:brightness-150 group-hover:shadow-[0_0_18px_rgba(0,212,255,0.45)]"
       style={{
         width: size, height: size,
         background: "linear-gradient(135deg,rgba(233,30,156,0.55),rgba(0,212,255,0.55))",

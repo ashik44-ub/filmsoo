@@ -5,6 +5,7 @@ import { getMovieBySlug, getSettings, incrementViews, getOttPlatformBySlug, list
 import { fmtViews } from "@/lib/types";
 import { AdSlot, EyeIcon, PosterArt, Sidebar, isPlaceholderArt } from "@/components/ui";
 import { siteUrl } from "@/lib/site";
+import SimilarCarousel from "@/components/SimilarCarousel";
 
 export const dynamic = "force-dynamic";
 
@@ -116,7 +117,7 @@ export default async function MoviePage({ params }: { params: Promise<{ slug: st
                     {platform && (
                       <Link
                         href={`/ott/${platform.slug}`}
-                        className="rounded-full border px-3.5 py-1 text-xs font-bold text-white transition hover:brightness-150"
+                        className="rounded-full border px-3.5 py-1 text-xs font-bold text-white transition duration-300 hover:!bg-teal-600/60 hover:brightness-125"
                         style={{ borderColor: platform.color, background: `${platform.color}33` }}
                       >
                         📺 {platform.name}
@@ -126,7 +127,7 @@ export default async function MoviePage({ params }: { params: Promise<{ slug: st
                       <Link
                         key={c}
                         href={`/genre/${c}`}
-                        className="rounded-full bg-[#8b0000] px-3.5 py-1 text-xs font-bold text-white transition hover:bg-[#a50000]"
+                        className="rounded-full bg-[#8b0000] px-3.5 py-1 text-xs font-bold text-white transition duration-300 hover:bg-teal-600"
                       >
                         {catName(c)}
                       </Link>
@@ -254,7 +255,7 @@ export default async function MoviePage({ params }: { params: Promise<{ slug: st
                         href={d.url}
                         target="_blank"
                         rel="noreferrer nofollow"
-                        className="mt-3 inline-flex h-9 w-[155px] items-center justify-center rounded-md bg-[#c80028] font-bold text-white transition hover:brightness-125"
+                        className="dl-btn mt-3 inline-flex h-9 w-[155px] items-center justify-center rounded-md bg-[#c80028] font-bold text-white"
                       >
                         Download Now
                       </a>
@@ -290,23 +291,23 @@ export default async function MoviePage({ params }: { params: Promise<{ slug: st
           {similar.length > 0 && (
             <section className="mt-10">
               <h2 className="text-[17px] font-semibold text-white">Similar Titles</h2>
-              <div className="similar-scroll mt-4 flex gap-3 overflow-x-auto pb-3">
+              <SimilarCarousel>
                 {similar.map((m) => (
                   <Link
                     key={m.id}
                     href={`/movie/${m.slug}`}
-                    className="group w-[calc((100%-24px)/3)] shrink-0 sm:w-[calc((100%-60px)/6)]"
+                    className="group block w-[calc((100%-24px)/3)] shrink-0 overflow-hidden sm:w-[calc((100%-60px)/6)]"
                     title={m.title}
                   >
                     <PosterArt
                       src={m.poster}
                       title={m.title}
                       showTitle={false}
-                      className="aspect-[2/3] w-full object-cover transition group-hover:brightness-125"
+                      className="aspect-[2/3] w-full object-cover transition duration-300 group-hover:scale-105"
                     />
                   </Link>
                 ))}
-              </div>
+              </SimilarCarousel>
             </section>
           )}
 
