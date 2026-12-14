@@ -152,7 +152,7 @@ export function CategoryNav({
   const requestPage = pages.some((p) => p.slug === "contact") ? "/page/contact" : null;
   return (
     <div className="pb-1 pt-4">
-      <div className="flex flex-wrap items-center justify-center gap-2 lg:flex-nowrap lg:justify-between lg:overflow-x-auto lg:pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div className="flex flex-wrap items-center justify-center gap-2 lg:flex-nowrap lg:justify-between lg:gap-1.5 lg:pb-1">
         {nav.map((c, i) => {
           const [a, b] = CHIP_HUES[i % CHIP_HUES.length];
           return (
@@ -278,7 +278,7 @@ export function SliderCard({ movie }: { movie: Movie }) {
   return (
     <Link
       href={`/movie/${movie.slug}`}
-      className="group block rounded-2xl border border-cyan-400/60 bg-[#0a1145] p-1.5 shadow-[0_0_18px_rgba(34,211,238,0.35)]"
+      className="group block rounded-2xl border border-white/10 bg-[#0a1145] p-1.5"
     >
       <span className="relative block overflow-hidden rounded-xl">
         <PosterArt
@@ -357,7 +357,7 @@ export async function Sidebar() {
     <aside className="min-w-0 pt-5 lg:border-l lg:border-[#1e2a6b] lg:pl-6">
       {popular.items.length > 0 && (
         <>
-          <h2 className="mb-4 text-lg font-extrabold text-white">Popular</h2>
+          <h2 className="mb-4 text-[17px] font-extrabold text-neutral-400">Popular</h2>
           <div className="flex flex-col gap-3">
             {popular.items.map((m) => (
               <Link key={m.id} href={`/movie/${m.slug}`} className="group relative block overflow-hidden rounded-lg">
