@@ -201,7 +201,7 @@ export function CategoryNav({
   const requestPage = pages.some((p) => p.slug === "contact") ? "/page/contact" : null;
   return (
     <div className="pb-1 pt-4">
-      <div className="chips-row -mx-4 flex flex-nowrap items-center justify-start gap-2 overflow-x-auto px-4 pb-1 lg:mx-0 lg:justify-between lg:gap-1 lg:overflow-visible lg:px-0">
+      <div className="chips-row -mx-4 flex flex-nowrap items-center justify-start gap-0 overflow-x-auto px-4 pb-1 lg:mx-0 lg:flex-wrap lg:justify-center lg:overflow-visible lg:px-0">
         {nav.map((c) => (
           <Link
             key={c.id}
