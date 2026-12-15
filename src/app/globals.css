@@ -116,22 +116,22 @@ label.field { display: block; font-size: 13px; color: var(--muted); margin-botto
 }
 .chip:hover { border-color: var(--cyan); }
 
-/* Category chip: thick rainbow gradient border, near-black fill */
+/* Category chip: pill, magenta→cyan→green gradient border, dark navy fill */
 .chip-nav {
   display: inline-flex; align-items: center; justify-content: center;
-  height: 36px; padding: 8px 16px; border-radius: 999px;
-  border: 3px solid transparent;
+  height: 38px; padding: 8px 18px; border-radius: 999px;
+  border: 2px solid transparent;
   background:
-    linear-gradient(#050510, #050510) padding-box,
-    linear-gradient(90deg, #ff1493, #ff8a00, #ffe600, #2ee66b, #00d4ff, #7a5cff, #ff1493) border-box;
-  color: #fff; font-size: 14px; font-weight: 600; white-space: nowrap;
+    linear-gradient(#08082e, #08082e) padding-box,
+    linear-gradient(90deg, #e91e9c 0%, #8a4dff 30%, #00d4ff 62%, #2ee66b 100%) border-box;
+  color: #fff; font-size: 15px; font-weight: 500; white-space: nowrap;
   transition: filter 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
 }
 .chip-nav:hover {
   background:
-    linear-gradient(#23234d, #23234d) padding-box,
-    linear-gradient(90deg, #ff4db8, #ffaa33, #fff04d, #5cff96, #4de3ff, #a58cff, #ff4db8) border-box;
-  filter: brightness(1.35);
+    linear-gradient(#17174a, #17174a) padding-box,
+    linear-gradient(90deg, #ff4db8 0%, #a58cff 30%, #4de3ff 62%, #5cff96 100%) border-box;
+  filter: brightness(1.3);
   box-shadow: 0 0 14px rgba(0, 212, 255, 0.45);
 }
 
