@@ -18,7 +18,7 @@ export default function SimilarCarousel({ children }: { children: React.ReactNod
       if (!el || pausedRef.current) return;
       const first = el.firstElementChild as HTMLElement | null;
       if (!first) return;
-      const step = first.offsetWidth + 25; // poster + gap-[25px]
+      const step = first.offsetWidth + (parseFloat(getComputedStyle(el).columnGap) || 25);
       if (el.scrollLeft + el.clientWidth >= el.scrollWidth - 8) {
         el.scrollTo({ left: 0, behavior: "smooth" });
       } else {
@@ -31,11 +31,11 @@ export default function SimilarCarousel({ children }: { children: React.ReactNod
   return (
     <div
       ref={rowRef}
-      className="similar-scroll mt-4 flex gap-[25px] overflow-x-auto pb-3"
+      className="similar-scroll -mx-4 mt-4 flex gap-3.5 overflow-x-auto px-4 pb-3 sm:mx-0 sm:gap-[25px] sm:px-0"
       onMouseEnter={() => { pausedRef.current = true; }}
       onMouseLeave={() => { pausedRef.current = false; }}
       onTouchStart={() => { pausedRef.current = true; }}
-      onTouchEnd={() => { pausedRef.current = false; }}
+      onTouchEnd={() => { setTimeout(() => { pausedRef.current = false; }, 3000); }}
     >
       {children}
     </div>

@@ -15,6 +15,8 @@ export default function HeroSlider({ children }: { children: React.ReactNode }) 
   const [index, setIndex] = useState(0);
   const [animate, setAnimate] = useState(true);
   const pausedRef = useRef(false);
+  const resumeAtRef = useRef(0);
+  const touchXRef = useRef<number | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const reducedMotion = () =>
@@ -30,7 +32,7 @@ export default function HeroSlider({ children }: { children: React.ReactNode }) 
   useEffect(() => {
     if (n <= 2 || reducedMotion()) return;
     const id = setInterval(() => {
-      if (!pausedRef.current) advance();
+      if (!pausedRef.current && Date.now() >= resumeAtRef.current) advance();
     }, 2000);
     return () => clearInterval(id);
   }, [n, advance]);
@@ -55,6 +57,15 @@ export default function HeroSlider({ children }: { children: React.ReactNode }) 
   const dotCount = Math.ceil(n / 2);
   const activeDot = Math.floor((index % n) / 2);
 
+  const go = (dir: 1 | -1) => {
+    resumeAtRef.current = Date.now() + 4000;
+    setAnimate(true);
+    setIndex((i) => {
+      const cur = ((i % n) + n) % n;
+      return dir === 1 ? cur + 1 : Math.max(0, cur - 1);
+    });
+  };
+
   const goToPair = (dot: number) => {
     setAnimate(true);
     setIndex(Math.min(dot * 2, n - 1));
@@ -64,8 +75,20 @@ export default function HeroSlider({ children }: { children: React.ReactNode }) 
     <div
       onMouseEnter={() => { pausedRef.current = true; }}
       onMouseLeave={() => { pausedRef.current = false; }}
-      onTouchStart={() => { pausedRef.current = true; }}
-      onTouchEnd={() => { pausedRef.current = false; }}
+      onTouchStart={(e) => {
+        pausedRef.current = true;
+        touchXRef.current = e.touches[0]?.clientX ?? null;
+      }}
+      onTouchEnd={(e) => {
+        pausedRef.current = false;
+        resumeAtRef.current = Date.now() + 4000;
+        const startX = touchXRef.current;
+        touchXRef.current = null;
+        const endX = e.changedTouches[0]?.clientX;
+        if (startX == null || endX == null) return;
+        const dx = endX - startX;
+        if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1);
+      }}
     >
       <div className="-mx-2 overflow-hidden">
         <div
@@ -90,10 +113,15 @@ export default function HeroSlider({ children }: { children: React.ReactNode }) 
               type="button"
               aria-label={`Go to slides ${d * 2 + 1}–${Math.min(d * 2 + 2, n)}`}
               onClick={() => goToPair(d)}
-              className={`h-2 rounded-full transition-all duration-300 ${
-                d === activeDot ? "w-7 bg-white" : "w-2 bg-white/30 hover:bg-white/60"
-              }`}
-            />
+              className="flex h-8 items-center justify-center px-0.5 sm:h-6"
+            >
+              <span
+                aria-hidden="true"
+                className={`block h-2 rounded-full transition-all duration-300 ${
+                  d === activeDot ? "w-7 bg-white" : "w-2 bg-white/30 hover:bg-white/60"
+                }`}
+              />
+            </button>
           ))}
         </div>
       )}

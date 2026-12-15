@@ -6,8 +6,8 @@ import HeroSlider from "@/components/HeroSlider";
 
 export const dynamic = "force-dynamic";
 
-const GRID_5 = "grid grid-cols-2 gap-3.5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5";
-const GRID_4 = "grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4";
+const GRID_5 = "grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-3.5 md:grid-cols-4 lg:grid-cols-5";
+const GRID_4 = "grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4";
 
 export default async function HomePage() {
   const settings = await getSettings();
@@ -44,7 +44,7 @@ export default async function HomePage() {
   return (
     <>
     <SiteCategoryNav />
-    <div className="grid gap-10 pb-4 lg:grid-cols-[minmax(0,1fr)_300px]">
+    <div className="grid gap-6 pb-4 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-10">
       <div className="min-w-0">
         <OttStrip />
         {slider.length > 0 && (
@@ -59,7 +59,7 @@ export default async function HomePage() {
         <div className="mt-6 text-center">
           <Link
             href="/browse"
-            className="inline-flex h-[44px] min-w-[150px] w-[310px] max-w-full items-center justify-center gap-2 rounded-[6px] border border-green-200/80 bg-gradient-to-b from-[#35c759] via-[#1faa3d] to-[#0f7a28] px-6 text-[13px] font-bold uppercase tracking-[0.14em] text-white shadow-[0_0_14px_rgba(47,191,79,0.45)] transition duration-300 hover:-translate-y-0.5 hover:brightness-110 hover:shadow-[0_0_26px_rgba(47,191,79,0.8)]"
+            className="inline-flex h-[48px] min-w-[150px] w-full max-w-[310px] sm:h-[44px] sm:w-[310px] items-center justify-center gap-2 rounded-[6px] border border-green-200/80 bg-gradient-to-b from-[#35c759] via-[#1faa3d] to-[#0f7a28] px-6 text-[13px] font-bold uppercase tracking-[0.14em] text-white shadow-[0_0_14px_rgba(47,191,79,0.45)] transition duration-300 hover:-translate-y-0.5 hover:brightness-110 hover:shadow-[0_0_26px_rgba(47,191,79,0.8)]"
           >
             Latest Movies &amp; Series <span aria-hidden="true">➜</span>
           </Link>
@@ -92,7 +92,7 @@ All Movies &amp; Web Series
               <div className="mt-6 text-center">
                 <Link
                   href="/browse"
-                  className="group inline-flex h-[62px] w-[230px] items-center justify-between gap-3 rounded-full border border-white/15 bg-black py-2 pl-2.5 pr-2 text-[16px] font-bold text-white shadow-[0_10px_30px_rgba(0,0,0,0.55)] transition duration-300 hover:-translate-y-0.5 hover:border-white/35 hover:shadow-[0_14px_36px_rgba(255,60,0,0.4)]"
+                  className="group inline-flex h-[62px] w-full max-w-[260px] sm:w-[230px] items-center justify-between gap-3 rounded-full border border-white/15 bg-black py-2 pl-2.5 pr-2 text-[16px] font-bold text-white shadow-[0_10px_30px_rgba(0,0,0,0.55)] transition duration-300 hover:-translate-y-0.5 hover:border-white/35 hover:shadow-[0_14px_36px_rgba(255,60,0,0.4)]"
                 >
                   <span aria-hidden="true" className="flex h-[46px] w-[46px] shrink-0 items-center justify-center rounded-full bg-[#ff1a1a] shadow-[0_0_18px_rgba(255,26,26,0.75)]">
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="1.8" aria-hidden="true">

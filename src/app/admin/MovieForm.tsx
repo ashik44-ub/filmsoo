@@ -156,11 +156,11 @@ export default function MovieForm({ initial, categories, platforms = [] }: { ini
         </p>
       </div>
 
-      <fieldset className="rounded-xl border border-[var(--line)] p-4">
+      <fieldset className="min-w-0 rounded-xl border border-[var(--line)] p-3 sm:p-4">
         <legend className="px-2 font-bold">⬇ Download links (by quality)</legend>
         <div className="space-y-3">
           {downloads.map((d, i) => (
-            <div key={i} className="grid gap-2 sm:grid-cols-[90px_1fr_110px_1fr_auto]">
+            <div key={i} className="grid grid-cols-2 gap-2 sm:grid-cols-[90px_1fr_110px_1fr_auto]">
               <input className="input" value={d.label} placeholder="1080p" onChange={(e) => setDownload(i, "label", e.target.value)} />
               <input className="input" value={d.note} placeholder="Note e.g. Bangla Dubbed ORG" onChange={(e) => setDownload(i, "note", e.target.value)} />
               <input className="input" value={d.size} placeholder="2.38 GB" onChange={(e) => setDownload(i, "size", e.target.value)} />

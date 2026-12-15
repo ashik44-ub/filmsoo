@@ -33,7 +33,7 @@ export default async function AdminDashboard() {
       <p className="mt-1 text-sm text-[var(--muted)]">
         {hasDb ? "Connected to MongoDB — changes are saved permanently." : "Demo mode (no database yet)."}
       </p>
-      <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
+      <div className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3">
         {stats.map(([label, value]) => (
           <div key={label} className="rounded-xl border border-[var(--line)] bg-[var(--panel)] p-4">
             <div className="text-2xl font-black">{value}</div>

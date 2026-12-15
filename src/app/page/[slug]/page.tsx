@@ -27,10 +27,10 @@ export default async function StaticPage({ params }: { params: Promise<{ slug: s
   return (
     <>
     <SiteCategoryNav />
-    <article className="mx-auto max-w-3xl pb-10 pt-8">
-      <h1 className="text-3xl font-black">{page.title}</h1>
+    <article className="mx-auto max-w-3xl break-words pb-10 pt-6 sm:pt-8">
+      <h1 className="break-words text-2xl font-black leading-tight sm:text-3xl">{page.title}</h1>
       {isHtml ? (
-        <div className="mt-5 space-y-4 leading-relaxed text-[var(--muted)]" dangerouslySetInnerHTML={{ __html: page.content }} />
+        <div className="mt-5 space-y-4 leading-relaxed text-[var(--muted)] [&_img]:h-auto [&_img]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_pre]:overflow-x-auto" dangerouslySetInnerHTML={{ __html: page.content }} />
       ) : (
         <div className="mt-5 space-y-4 leading-relaxed text-[var(--muted)]">
           {page.content.split(/\n{2,}/).map((para, i) => <p key={i}>{para}</p>)}

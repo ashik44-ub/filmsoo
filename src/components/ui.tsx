@@ -3,6 +3,7 @@ import type { Category, Movie, OttPlatform, Settings } from "@/lib/types";
 import { fmtViews } from "@/lib/types";
 import { getSettings, listCategories, listMovies, listOttPlatforms, listPages } from "@/lib/store";
 import OttStripClient from "@/components/OttStripClient";
+import NavDropdown from "@/components/NavDropdown";
 
 /** Relative time for card footers, e.g. "2 days ago". */
 export function relTime(ts: number): string {
@@ -128,58 +129,47 @@ export function Header({
   howToHref?: string;
   categories?: Category[];
 }) {
-  const navLink = "text-[15px] font-medium text-[#cbd5e1] transition hover:text-white";
-  const dropWrap = "nav-drop group relative";
-  const dropLabel = `${navLink} nav-drop-label inline-flex cursor-pointer items-center gap-1 group-hover:text-blue-400`;
-  const dropMenu =
-    "nav-drop-menu invisible absolute left-0 top-full z-50 min-w-[190px] translate-y-1 pt-2 opacity-0 transition duration-200 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100";
-  const dropInner = "overflow-hidden rounded-md bg-black/90 py-1.5 shadow-2xl backdrop-blur";
-  const dropItem = "block px-4 py-2 text-sm font-medium text-neutral-200 transition hover:bg-white/10 hover:text-blue-400";
+  const navLink =
+    "inline-flex min-h-[40px] shrink-0 items-center py-2 text-[15px] font-medium text-[#cbd5e1] transition hover:text-white lg:min-h-0 lg:py-0";
   const genreCats = categories.filter((c) => c.showInNav);
   return (
     <header className="relative z-40 bg-[#0e0e0e]">
-      <div className="mx-auto flex min-h-[68px] w-full max-w-[1270px] flex-wrap items-center gap-x-8 gap-y-3 px-4 py-2.5">
-        <Link href="/" className="shrink-0 text-[30px] font-black italic leading-none tracking-tight">
+      <div className="mx-auto flex min-h-[68px] w-full max-w-[1270px] flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2.5 lg:gap-x-8 lg:gap-y-3">
+        <Link href="/" className="shrink-0 py-1 text-[26px] font-black italic leading-none tracking-tight sm:text-[30px]">
           <LogoText text={settings.logoText} />
         </Link>
-        <nav className="order-3 flex w-full flex-wrap items-center gap-x-7 gap-y-2 lg:order-none lg:w-auto">
+        <nav className="order-3 flex w-full flex-wrap items-center gap-x-5 gap-y-0 lg:order-none lg:w-auto lg:flex-nowrap lg:gap-x-7">
           <Link href="/" className={navLink}>Home</Link>
-          <span className={dropWrap}>
-            <Link href="/browse?type=movie" className={dropLabel}>Movies <span aria-hidden="true" className="text-[9px] align-middle">▼</span></Link>
-            <span className={dropMenu}>
-              <span className={dropInner + " block"}>
-                <Link href="/browse?type=movie" className={dropItem}>Movies</Link>
-                <Link href="/browse?type=series" className={dropItem}>TV Shows</Link>
-                <Link href="/browse?sort=views" className={dropItem}>Trending</Link>
-              </span>
-            </span>
-          </span>
-          <span className={dropWrap}>
-            <Link href="/browse" className={dropLabel}>Genres <span aria-hidden="true" className="text-[9px] align-middle">▼</span></Link>
-            {genreCats.length > 0 && (
-              <span className={dropMenu}>
-                <span className={dropInner + " block max-h-[70vh] overflow-y-auto"}>
-                  {genreCats.map((c) => (
-                    <Link key={c.id} href={`/genre/${c.slug}`} className={dropItem}>{c.name}</Link>
-                  ))}
-                </span>
-              </span>
-            )}
-          </span>
+          <NavDropdown
+            label="Movies"
+            items={[
+              { href: "/browse?type=movie", label: "Movies" },
+              { href: "/browse?type=series", label: "TV Shows" },
+              { href: "/browse?sort=views", label: "Trending" },
+            ]}
+          />
+          <NavDropdown
+            label="Genres"
+            scrollable
+            items={[
+              { href: "/browse", label: "All Genres" },
+              ...genreCats.map((c) => ({ href: `/genre/${c.slug}`, label: c.name })),
+            ]}
+          />
           <Link href="/browse?type=series" className={navLink}>TV Shows</Link>
           <Link href={howToHref} className={navLink}>How to Download</Link>
         </nav>
-        <form action="/search" className="relative ml-auto w-full max-w-[340px] flex-1 sm:flex-none lg:w-[340px]">
+        <form action="/search" className="relative ml-auto min-w-[140px] flex-1 sm:max-w-[340px] sm:flex-none lg:w-[340px]">
           <input
             name="q"
             placeholder="Search..."
             aria-label="Search"
-            className="h-10 w-full rounded-[6px] border border-white/10 bg-[#262626] pl-4 pr-11 text-[15px] text-white placeholder:text-neutral-400 focus:border-[#22d3ee] focus:outline-none"
+            className="h-11 w-full rounded-[6px] border border-white/10 bg-[#262626] pl-4 pr-11 text-base text-white placeholder:text-neutral-400 focus:border-[#22d3ee] focus:outline-none lg:h-10 lg:text-[15px]"
           />
           <button
             type="submit"
             aria-label="Search"
-            className="absolute right-1 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-md text-neutral-300 transition hover:text-white"
+            className="absolute right-0.5 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-md text-neutral-300 transition hover:text-white lg:right-1 lg:h-9 lg:w-9"
           >
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
               <circle cx="11" cy="11" r="7" />
@@ -211,7 +201,7 @@ export function CategoryNav({
   const requestPage = pages.some((p) => p.slug === "contact") ? "/page/contact" : null;
   return (
     <div className="pb-1 pt-4">
-      <div className="flex flex-wrap items-center justify-center gap-1.5 lg:flex-nowrap lg:justify-between lg:gap-1 lg:pb-1">
+      <div className="chips-row -mx-4 flex flex-nowrap items-center justify-start gap-2 overflow-x-auto px-4 pb-1 lg:mx-0 lg:justify-between lg:gap-1 lg:overflow-visible lg:px-0">
         {nav.map((c) => (
           <Link
             key={c.id}
@@ -226,21 +216,21 @@ className="chip-nav shrink-0"
         <a
           href={settings.socialTelegram || "/page/contact"}
           {...(settings.socialTelegram ? { target: "_blank", rel: "noreferrer" } : {})}
-          className="inline-flex h-[38px] w-[115px] items-center justify-center gap-1.5 rounded-lg bg-[#229ed9] px-2 text-sm font-bold text-white shadow-[0_0_16px_rgba(34,158,217,0.55)] transition duration-300 hover:-translate-y-0.5 hover:scale-[1.02] hover:brightness-110 hover:shadow-[0_0_26px_rgba(34,158,217,0.85)]"
+          className="inline-flex h-[42px] w-[calc(50%-5px)] sm:h-[38px] sm:w-[115px] items-center justify-center gap-1.5 rounded-lg bg-[#229ed9] px-2 text-sm font-bold text-white shadow-[0_0_16px_rgba(34,158,217,0.55)] transition duration-300 hover:-translate-y-0.5 hover:scale-[1.02] hover:brightness-110 hover:shadow-[0_0_26px_rgba(34,158,217,0.85)]"
         >
           <PlaneIcon /> Telegram
         </a>
         {requestPage && (
           <Link
             href={requestPage}
-            className="inline-flex h-[38px] w-[150px] items-center justify-center gap-1.5 rounded-lg bg-gradient-to-b from-[#3a4a7d] to-[#232f52] px-2 text-sm font-bold text-white shadow-[0_0_16px_rgba(74,100,180,0.5)] transition duration-300 hover:-translate-y-0.5 hover:scale-[1.02] hover:brightness-125 hover:shadow-[0_0_26px_rgba(74,100,180,0.8)]"
+            className="inline-flex h-[42px] w-[calc(50%-5px)] sm:h-[38px] sm:w-[150px] items-center justify-center gap-1.5 rounded-lg bg-gradient-to-b from-[#3a4a7d] to-[#232f52] px-2 text-sm font-bold text-white shadow-[0_0_16px_rgba(74,100,180,0.5)] transition duration-300 hover:-translate-y-0.5 hover:scale-[1.02] hover:brightness-125 hover:shadow-[0_0_26px_rgba(74,100,180,0.8)]"
           >
             <FacebookIcon /> Movie Request
           </Link>
         )}
         <Link
           href="/browse"
-          className="relative inline-flex h-[38px] w-[155px] items-center justify-center gap-1.5 rounded-lg bg-[#8b1fd8] px-2 text-sm font-bold text-white shadow-[0_0_16px_rgba(139,31,216,0.55)] transition duration-300 hover:-translate-y-0.5 hover:scale-[1.02] hover:brightness-110 hover:shadow-[0_0_26px_rgba(139,31,216,0.85)]"
+          className="relative inline-flex h-[42px] w-full sm:h-[38px] sm:w-[155px] items-center justify-center gap-1.5 rounded-lg bg-[#8b1fd8] px-2 text-sm font-bold text-white shadow-[0_0_16px_rgba(139,31,216,0.55)] transition duration-300 hover:-translate-y-0.5 hover:scale-[1.02] hover:brightness-110 hover:shadow-[0_0_26px_rgba(139,31,216,0.85)]"
         >
           <ClockIcon size={18} /> Latest Updates
           {(
@@ -275,16 +265,16 @@ export function Footer({ settings, pages }: { settings: Settings; pages: { slug:
         <p className="text-[13px] font-medium text-neutral-300">
           © {new Date().getFullYear()} {settings.siteName}. All rights reserved.
         </p>
-        <nav className="mt-2 flex flex-wrap items-center justify-center gap-x-3.5 gap-y-1 text-xs text-neutral-500">
+        <nav className="mt-2 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[13px] text-neutral-500 sm:text-xs">
           {pages.map((p) => (
-            <Link key={p.slug} href={`/page/${p.slug}`} className="transition hover:text-white">
+            <Link key={p.slug} href={`/page/${p.slug}`} className="inline-flex min-h-[36px] items-center transition hover:text-white sm:min-h-0">
               {p.title}
             </Link>
           ))}
-          {settings.socialFacebook && <a href={settings.socialFacebook} target="_blank" rel="noreferrer" className="transition hover:text-white">Facebook</a>}
-          {settings.socialTwitter && <a href={settings.socialTwitter} target="_blank" rel="noreferrer" className="transition hover:text-white">Twitter</a>}
-          {settings.socialTelegram && <a href={settings.socialTelegram} target="_blank" rel="noreferrer" className="transition hover:text-white">Telegram</a>}
-          {settings.socialYoutube && <a href={settings.socialYoutube} target="_blank" rel="noreferrer" className="transition hover:text-white">YouTube</a>}
+          {settings.socialFacebook && <a href={settings.socialFacebook} target="_blank" rel="noreferrer" className="inline-flex min-h-[36px] items-center transition hover:text-white sm:min-h-0">Facebook</a>}
+          {settings.socialTwitter && <a href={settings.socialTwitter} target="_blank" rel="noreferrer" className="inline-flex min-h-[36px] items-center transition hover:text-white sm:min-h-0">Twitter</a>}
+          {settings.socialTelegram && <a href={settings.socialTelegram} target="_blank" rel="noreferrer" className="inline-flex min-h-[36px] items-center transition hover:text-white sm:min-h-0">Telegram</a>}
+          {settings.socialYoutube && <a href={settings.socialYoutube} target="_blank" rel="noreferrer" className="inline-flex min-h-[36px] items-center transition hover:text-white sm:min-h-0">YouTube</a>}
         </nav>
       </div>
     </footer>
@@ -318,12 +308,12 @@ export function MovieCard({
           </span>
         </span>
       </div>
-      <div className="bg-[#161616] px-2 pb-3 pt-2 text-center">
+      <div className="bg-[#161616] px-1.5 pb-3 pt-2 text-center sm:px-2">
         <p className="flex items-center justify-center gap-1 text-xs font-semibold text-green-500">
 <ClockIcon />
           {relTime(movie.createdAt)}
         </p>
-        <h3 className="mt-1 line-clamp-2 min-h-10 text-sm font-semibold leading-snug text-white">
+        <h3 className="mt-1 line-clamp-2 min-h-9 break-words text-[13px] font-semibold leading-snug text-white sm:min-h-10 sm:text-sm">
           {movie.title}
         </h3>
       </div>
@@ -337,9 +327,9 @@ export function SliderCard({ movie }: { movie: Movie }) {
   return (
     <Link
       href={`/movie/${movie.slug}`}
-      className="slider-card group block rounded-[15px] border-2 border-[#1e7bff] bg-[#050a2e] p-3 shadow-[0_0_22px_rgba(30,123,255,0.65)]"
+      className="slider-card group block rounded-[15px] border-2 border-[#1e7bff] bg-[#050a2e] p-2.5 shadow-[0_0_22px_rgba(30,123,255,0.65)] sm:p-3"
     >
-      <span className="relative block h-[190px] overflow-hidden rounded-[10px] sm:h-[212px]">
+      <span className="relative block aspect-[16/10] max-h-[212px] overflow-hidden rounded-[10px] sm:aspect-auto sm:h-[212px]">
         <PosterArt
           src={isPlaceholderArt(movie.backdrop) ? movie.poster : movie.backdrop}
           title={movie.title}
@@ -352,7 +342,7 @@ export function SliderCard({ movie }: { movie: Movie }) {
         </span>
         <span className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-3.5">
           <span className="min-w-0">
-            <span className="block truncate text-[16px] font-bold leading-snug text-white">{movie.title}</span>
+            <span className="block truncate text-[15px] font-bold leading-snug text-white sm:text-[16px]">{movie.title}</span>
             <span className="mt-0.5 block text-[12px] text-neutral-300">{movie.year}</span>
           </span>
           <span className="shrink-0 rounded-[4px] bg-blue-600 px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-wide text-white">
@@ -368,7 +358,7 @@ export function Pagination({ page, totalPages, base }: { page: number; totalPage
   if (totalPages <= 1) return null;
   const sep = base.includes("?") ? "&" : "?";
   return (
-    <nav className="mt-8 flex items-center justify-center gap-2 text-sm">
+    <nav className="mt-8 flex flex-wrap items-center justify-center gap-2 text-sm">
       {page > 1 && <Link className="chip" href={`${base}${sep}page=${page - 1}`}>← Prev</Link>}
       <span className="text-[var(--muted)]">Page {page} of {totalPages}</span>
       {page < totalPages && <Link className="chip" href={`${base}${sep}page=${page + 1}`}>Next →</Link>}
@@ -378,8 +368,8 @@ export function Pagination({ page, totalPages, base }: { page: number; totalPage
 
 export function SectionTitle({ children, href, actions }: { children: React.ReactNode; href?: string; actions?: React.ReactNode }) {
   return (
-    <div className="mb-4 mt-9 flex items-center justify-between gap-3">
-      <h2 className="flex items-center gap-2.5 text-xl font-semibold text-white">
+    <div className="mb-4 mt-8 flex items-center justify-between gap-3 sm:mt-9">
+      <h2 className="flex min-w-0 items-center gap-2.5 text-lg font-semibold leading-snug text-white sm:text-xl">
         <span className="h-5 w-[3px] shrink-0 bg-cyan-400" aria-hidden="true" />
         {children}
       </h2>
@@ -388,7 +378,7 @@ export function SectionTitle({ children, href, actions }: { children: React.Reac
         {href && (
           <Link
             href={href}
-            className="flex h-[19px] items-center rounded-sm bg-[#4da3e8] px-2 text-[9.5px] font-extrabold uppercase tracking-wider text-white transition hover:brightness-110"
+            className="flex h-[28px] items-center rounded-sm bg-[#4da3e8] px-2.5 text-[11px] font-extrabold uppercase tracking-wider text-white transition hover:brightness-110 sm:h-[19px] sm:px-2 sm:text-[9.5px]"
           >
             See All
           </Link>
@@ -428,7 +418,7 @@ export async function Sidebar({ popularOnly = false }: { popularOnly?: boolean }
                 />
                 <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/95 via-black/30 to-transparent" />
                 <span className="absolute inset-x-0 bottom-0 p-3">
-                  <span className="popular-title block truncate text-[13px] font-medium leading-snug text-white">{m.title}</span>
+                  <span className="popular-title line-clamp-2 block text-[13px] font-medium leading-snug text-white lg:truncate">{m.title}</span>
                   <span className="mt-0.5 block text-[11px] text-neutral-300">
                     {m.year}{(m.quality || m.language) ? ` · ${m.quality || `HD [${m.language}]`}` : ""}
                   </span>
@@ -447,7 +437,7 @@ export async function Sidebar({ popularOnly = false }: { popularOnly?: boolean }
           <ul className="divide-y divide-[#1e2a6b]/70">
             {counts.filter((c) => c.count > 0).map((c) => (
               <li key={c.id}>
-                <Link href={`/genre/${c.slug}`} className="flex min-h-[38px] items-center gap-2.5 py-2 text-sm font-bold text-[#7d8fc4] transition hover:text-[#22d3ee]">
+                <Link href={`/genre/${c.slug}`} className="flex min-h-[44px] items-center gap-2.5 py-2 text-sm font-bold text-[#7d8fc4] transition hover:text-[#22d3ee] lg:min-h-[38px]">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-neutral-400" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="m10 8 4 4-4 4" /></svg>
                   <span className="min-w-0 flex-1 truncate">{c.name}</span>
                   <span className="text-[13px] text-neutral-500">{c.count}</span>
@@ -468,7 +458,7 @@ export async function Sidebar({ popularOnly = false }: { popularOnly?: boolean }
               <Link
                 key={y}
                 href={`/search?q=${y}`}
-                className="rounded-sm bg-[#23283d] py-2 text-center text-sm font-semibold text-neutral-300 transition hover:bg-[#2e3552] hover:text-white"
+                className="flex min-h-[42px] items-center justify-center rounded-sm bg-[#23283d] py-2 text-center text-sm font-semibold text-neutral-300 transition hover:bg-[#2e3552] hover:text-white lg:min-h-0"
               >
                 {y}
               </Link>

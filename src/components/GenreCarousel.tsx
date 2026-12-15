@@ -25,7 +25,8 @@ export default function GenreCarousel({
   const step = () => {
     const el = rowRef.current;
     const first = el?.firstElementChild as HTMLElement | null;
-    return first ? first.offsetWidth + 14 : 0; // card + gap-3.5
+    const gap = el ? parseFloat(getComputedStyle(el).columnGap) || 14 : 14;
+    return first ? first.offsetWidth + gap : 0;
   };
 
   const scrollBy = (dir: 1 | -1) => {
@@ -51,7 +52,7 @@ export default function GenreCarousel({
   }, []);
 
   const arrow =
-    "px-1 text-base leading-none text-neutral-400 transition hover:text-white";
+    "flex h-10 w-8 items-center justify-center text-base leading-none text-neutral-400 transition hover:text-white sm:h-auto sm:w-auto sm:px-1";
   return (
     <section
       onMouseEnter={() => { pausedRef.current = true; }}
@@ -61,8 +62,8 @@ export default function GenreCarousel({
       onFocus={() => { pausedRef.current = true; }}
       onBlur={() => { pausedRef.current = false; }}
     >
-      <div className="mb-4 mt-9 flex items-center justify-between gap-3">
-        <h2 className="flex items-center gap-2.5 text-xl font-semibold text-white">
+      <div className="mb-4 mt-8 flex items-center justify-between gap-3 sm:mt-9">
+        <h2 className="flex min-w-0 items-center gap-2.5 text-lg font-semibold leading-snug text-white sm:text-xl">
           <span className="h-5 w-[3px] shrink-0 bg-cyan-400" aria-hidden="true" />
           {title}
         </h2>
@@ -75,7 +76,7 @@ export default function GenreCarousel({
           </button>
           <Link
             href={href}
-            className="flex h-[19px] items-center rounded-sm bg-[#4da3e8] px-2 text-[9.5px] font-extrabold uppercase tracking-wider text-white transition hover:brightness-110"
+            className="flex h-[28px] items-center rounded-sm bg-[#4da3e8] px-2.5 text-[11px] font-extrabold uppercase tracking-wider text-white transition hover:brightness-110 sm:h-[19px] sm:px-2 sm:text-[9.5px]"
           >
             See All
           </Link>
@@ -83,7 +84,7 @@ export default function GenreCarousel({
       </div>
       <div
         ref={rowRef}
-        className="flex snap-x snap-mandatory gap-3.5 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:gap-3.5 sm:px-0"
       >
         {children}
       </div>
@@ -94,7 +95,7 @@ export default function GenreCarousel({
 /** Fixed-width slot so 5 cards show across on desktop, next ones scroll. */
 export function CarouselSlot({ children }: { children: React.ReactNode }) {
   return (
-    <div className="w-[calc(50%-7px)] shrink-0 snap-start sm:w-[calc(33.333%-10px)] lg:w-[calc(20%-12px)]">
+    <div className="w-[42%] shrink-0 snap-start sm:w-[calc(33.333%-10px)] lg:w-[calc(20%-12px)]">
       {children}
     </div>
   );

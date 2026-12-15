@@ -5,7 +5,7 @@ import { MovieCard, Pagination, SectionTitle, Sidebar, SiteCategoryNav } from "@
 
 export const dynamic = "force-dynamic";
 const PER_PAGE = 20;
-const GRID_4 = "grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4";
+const GRID_4 = "grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
@@ -50,17 +50,17 @@ export default async function OttPlatformPage({
   return (
     <>
     <SiteCategoryNav />
-    <div className="grid gap-10 pb-4 lg:grid-cols-[minmax(0,1fr)_300px]">
+    <div className="grid gap-6 pb-4 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-10">
       <div className="min-w-0">
-        <div className="flex items-center gap-5 pt-7">
+        <div className="flex items-center gap-3 pt-6 sm:gap-5 sm:pt-7">
           <span className="h-px flex-1 bg-[#2a3a8f]" aria-hidden="true" />
-          <h1 className="flex items-center gap-3.5 text-center text-3xl font-extrabold text-white sm:text-4xl">
+          <h1 className="flex min-w-0 items-center gap-2.5 break-words text-center text-[26px] font-extrabold leading-tight text-white sm:gap-3.5 sm:text-4xl">
             {platform.logoUrl && (
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={platform.logoUrl}
                 alt={`${platform.name} logo`}
-                className="h-14 w-14 shrink-0 rounded-full border-2 object-cover sm:h-16 sm:w-16"
+                className="h-11 w-11 shrink-0 rounded-full border-2 object-cover sm:h-16 sm:w-16"
                 style={{ borderColor: platform.color }}
               />
             )}

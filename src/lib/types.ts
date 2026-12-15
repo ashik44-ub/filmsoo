@@ -85,8 +85,8 @@ export interface Settings {
 }
 
 export const defaultSettings: Settings = {
-  siteName: "MoviePeak",
-  logoText: "MoviePeak",
+  siteName: "FilmSoo",
+  logoText: "FilmSoo",
   tagline: "Enjoy your movies and series totally free",
   footerText: "All posters and titles belong to their respective owners. This site only indexes links shared by users.",
   socialFacebook: "",
@@ -101,7 +101,7 @@ export const defaultSettings: Settings = {
   adHomeBanner: `<script>atOptions={'key':'38e4880f6bdf89460971f1adcffaab05','format':'iframe','height':90,'width':728,'params':{}};</script><script data-cfasync="false" src="https://bancadeltempoidea.org/22/38e4880f6bdf89460971f1adcffaab05"></script>`,
   adDetailBanner: `<script>atOptions={'key':'38e4880f6bdf89460971f1adcffaab05','format':'iframe','height':90,'width':728,'params':{}};</script><script data-cfasync="false" src="https://bancadeltempoidea.org/22/38e4880f6bdf89460971f1adcffaab05"></script>`,
   adFooterBanner: "",
-  seoTitle: "MoviePeak - Enjoy your movies and series totally free",
+  seoTitle: "FilmSoo - Enjoy your movies and series totally free",
   seoDescription: "Watch and download Bangla, Hindi and dubbed movies and series in HD quality — 1080p, 720p and 480p.",
   googleVerification: "C_seIMNc0DTbjPNqMRiP2cQKwleHbhlICQ2fG1AeDWc",
   analyticsCode: "",

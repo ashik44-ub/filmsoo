@@ -23,7 +23,7 @@ export default async function OttIndexPage() {
   return (
     <>
     <SiteCategoryNav />
-    <div className="grid gap-10 pb-4 lg:grid-cols-[minmax(0,1fr)_300px]">
+    <div className="grid gap-6 pb-4 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-10">
       <div className="min-w-0">
         <SectionTitle>Watch by OTT</SectionTitle>
         {platforms.length === 0 ? (
@@ -31,9 +31,9 @@ export default async function OttIndexPage() {
             No OTT platforms yet.
           </p>
         ) : (
-          <div className="grid grid-cols-3 gap-x-3 gap-y-7 pt-2 sm:grid-cols-4 lg:grid-cols-5">
+          <div className="grid grid-cols-3 gap-x-2 gap-y-7 pt-2 sm:grid-cols-4 sm:gap-x-3 lg:grid-cols-5">
             {platforms.map((p, i) => (
-              <Link key={p.id} href={`/ott/${p.slug}`} className="group flex flex-col items-center gap-1.5">
+              <Link key={p.id} href={`/ott/${p.slug}`} className="ott-link group flex min-w-0 flex-col items-center gap-1.5 py-1">
                 <span className="relative">
                   <OttCircle platform={p} />
                   {counts[i] > 0 && (

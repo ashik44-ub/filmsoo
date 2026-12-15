@@ -42,18 +42,18 @@ export default async function SearchPage({
   return (
     <div className="pb-4">
       <SiteCategoryNav />
-      <SectionTitle>Search{q ? `: ${q}` : ""}</SectionTitle>
+      <SectionTitle><span className="break-all">Search{q ? `: ${q}` : ""}</span></SectionTitle>
       <form action="/search" className="relative mb-5 max-w-xl">
         <input
           name="q"
           defaultValue={q}
           placeholder="Search..."
           aria-label="Search"
-          className="h-11 w-full rounded-full border border-white/10 bg-[#2a2a2a] pl-5 pr-24 text-[15px] text-white placeholder:text-neutral-400 focus:border-cyan-400 focus:outline-none"
+          className="h-12 w-full rounded-full border border-white/10 bg-[#2a2a2a] pl-5 pr-[104px] text-base text-white placeholder:text-neutral-400 focus:border-cyan-400 focus:outline-none sm:h-11 sm:pr-24 sm:text-[15px]"
         />
         <button
           type="submit"
-          className="absolute right-1 top-1/2 h-9 -translate-y-1/2 rounded-full bg-blue-600 px-5 text-sm font-bold text-white transition hover:bg-blue-500"
+          className="absolute right-1 top-1/2 h-10 -translate-y-1/2 rounded-full bg-blue-600 px-4 text-sm font-bold text-white transition hover:bg-blue-500 sm:h-9 sm:px-5"
         >
           Search
         </button>

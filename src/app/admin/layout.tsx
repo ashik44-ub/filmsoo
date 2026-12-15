@@ -18,17 +18,17 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     ["/admin/settings", "⚙️ Settings, Ads & SEO"],
   ] as const;
   return (
-    <div className="flex flex-col gap-6 py-6 lg:flex-row">
+    <div className="flex flex-col gap-4 py-4 sm:py-6 lg:flex-row lg:gap-6">
       <aside className="w-full shrink-0 lg:w-60">
         <div className="rounded-xl border border-[var(--line)] bg-[var(--panel)] p-4">
           <h2 className="mb-3 font-black">🛠️ Admin Panel</h2>
           <nav className="flex flex-wrap gap-1 lg:flex-col">
             {links.map(([href, label]) => (
-              <Link key={href} href={href} className="rounded-lg px-3 py-2 text-sm font-semibold hover:bg-[var(--panel2)]">
+              <Link key={href} href={href} className="inline-flex min-h-[40px] items-center rounded-lg px-3 py-2 text-sm font-semibold hover:bg-[var(--panel2)] lg:min-h-0">
                 {label}
               </Link>
             ))}
-            <Link href="/" className="rounded-lg px-3 py-2 text-sm font-semibold hover:bg-[var(--panel2)]">
+            <Link href="/" className="inline-flex min-h-[40px] items-center rounded-lg px-3 py-2 text-sm font-semibold hover:bg-[var(--panel2)] lg:min-h-0">
               🌐 View Site
             </Link>
             <LogoutButton />

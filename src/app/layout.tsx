@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { getSettings, listCategories, listPages } from "@/lib/store";
 import BackToTop from "@/components/BackToTop";
@@ -6,6 +6,12 @@ import { Header, Footer } from "@/components/ui";
 import { siteUrl } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#000000",
+};
 
 export async function generateMetadata(): Promise<Metadata> {
   const s = await getSettings();
@@ -38,7 +44,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <head>
         {/* Critical base styles inline: guarantees the dark theme paints
             even if the external stylesheet is delayed or blocked. */}
-        <style>{`body{background:#000;color:#f1f5ff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0}a{color:inherit;text-decoration:none}img{max-width:100%}`}</style>
+        <style>{`html,body{overflow-x:clip}body{background:#000;color:#f1f5ff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;-webkit-text-size-adjust:100%}a{color:inherit;text-decoration:none}img,video,iframe{max-width:100%}`}</style>
         {/* Bare JS analytics code goes in a script tag; full snippets
             (with their own <script> tags) are rendered raw in the body. */}
         {settings.analyticsCode?.trim() && !settings.analyticsCode.includes("<") && (

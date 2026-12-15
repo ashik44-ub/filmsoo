@@ -18,12 +18,20 @@
   --green: #16a34a;
 }
 
+html, body { overflow-x: clip; }
 body {
   background: #000;
   color: var(--text);
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   min-height: 100vh;
+  -webkit-text-size-adjust: 100%;
 }
+img, video, iframe { max-width: 100%; }
+.page-panel { overflow-x: clip; }
+
+/* Swipeable single rows (category chips): hidden scrollbar */
+.chips-row { scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.chips-row::-webkit-scrollbar { display: none; }
 
 /* Content sits in a deep-navy inset panel on a black page frame
    (reference layout). Detail pages switch the whole panel to black. */
@@ -38,9 +46,10 @@ body {
 /* ---- poster grids (browse / genre / search) ---- */
 .poster-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 14px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
 }
+@media (min-width: 640px) { .poster-grid { gap: 14px; } }
 @media (min-width: 640px) { .poster-grid { grid-template-columns: repeat(3, 1fr); } }
 @media (min-width: 900px) { .poster-grid { grid-template-columns: repeat(4, 1fr); } }
 @media (min-width: 1200px) { .poster-grid { grid-template-columns: repeat(6, 1fr); } }
@@ -145,7 +154,7 @@ label.field { display: block; font-size: 13px; color: var(--muted); margin-botto
 table.dl { width: 100%; border-collapse: collapse; }
 table.dl td { border: 1px solid var(--line); padding: 12px; background: var(--panel); text-align: center; }
 
-.admin-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.admin-table { width: 100%; min-width: 560px; border-collapse: collapse; font-size: 14px; }
 .admin-table th, .admin-table td { border-bottom: 1px solid var(--line); padding: 8px; text-align: left; vertical-align: middle; }
 
 /* Accessibility: visible keyboard focus */
@@ -286,6 +295,20 @@ table.dl td { border: 1px solid var(--line); padding: 12px; background: var(--pa
    fixed positioning/click handling. */
 .ad-inject { position: static; height: 0; overflow: visible; }
 .ad-slot { position: relative; z-index: 1; }
+
+
+/* ---- mobile (<=639px): tap targets, smaller badges/OTT, no iOS zoom ---- */
+@media (max-width: 639px) {
+  .chip { min-height: 38px; padding: 6px 14px; font-size: 13px; }
+  .chip-nav { height: 40px; padding: 8px 16px; font-size: 14px; }
+  .badge { font-size: 10px; padding: 2px 5px; }
+  .ott-circle { width: 68px !important; height: 68px !important; }
+  .input, select.input, textarea.input { font-size: 16px; min-height: 44px; }
+  .btn { min-height: 44px; }
+  .btn.small { min-height: 38px; }
+  .ad-slot iframe { max-width: 100% !important; }
+  table.dl td { padding: 8px; }
+}
 
 /* Respect reduced-motion: kill CSS animations/transitions
    (JS autoplay checks the same media query separately). */

@@ -49,7 +49,7 @@ export default function OttStripClient({ items }: { items: OttStripItem[] }) {
           type="button"
           onClick={() => setExpanded((v) => !v)}
           aria-expanded={expanded}
-          className="flex h-5 shrink-0 cursor-pointer items-center rounded-sm bg-[#4da3e8] px-2 text-[10px] font-extrabold uppercase tracking-wider text-white transition hover:brightness-110"
+          className="flex h-8 shrink-0 cursor-pointer items-center rounded-sm bg-[#4da3e8] px-2.5 text-[11px] font-extrabold uppercase tracking-wider text-white transition hover:brightness-110 sm:h-5 sm:px-2 sm:text-[10px]"
         >
           {expanded ? "Show Less ↑" : "All Platforms →"}
         </button>
@@ -58,15 +58,15 @@ export default function OttStripClient({ items }: { items: OttStripItem[] }) {
         key={expanded ? "expanded" : "collapsed"}
         className={
           expanded
-            ? "ott-expand flex flex-wrap justify-center gap-x-5 gap-y-5 pb-2 pt-2.5"
-            : "ott-strip flex gap-5 overflow-x-auto pb-2 pt-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            ? "ott-expand flex flex-wrap justify-center gap-x-4 gap-y-5 pb-2 pt-2.5 sm:gap-x-5"
+            : "ott-strip -mx-4 flex gap-4 overflow-x-auto px-4 pb-2 pt-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:gap-5 sm:px-0"
         }
       >
         {items.map(({ platform: p, count }) => (
           <Link
             key={p.id}
             href={`/ott/${p.slug}`}
-            className="ott-link group flex w-[92px] shrink-0 flex-col items-center gap-1.5"
+            className="ott-link group flex w-[78px] shrink-0 flex-col items-center gap-1.5 sm:w-[92px]"
           >
             <span className="relative">
               <OttCircle platform={p} />
