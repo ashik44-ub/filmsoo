@@ -145,6 +145,9 @@ label.field { display: block; font-size: 13px; color: var(--muted); margin-botto
   filter: brightness(1.35);
   box-shadow: 0 0 14px rgba(0, 255, 255, 0.4);
 }
+@media (min-width: 1024px) {
+  .chip-nav { font-size: .94em; padding: .5em .72em; margin: 4px 2px; }
+}
 
 .ad-slot {
   margin: 16px auto; text-align: center; overflow: hidden;
