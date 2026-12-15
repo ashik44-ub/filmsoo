@@ -129,10 +129,10 @@ label.field { display: block; font-size: 13px; color: var(--muted); margin-botto
    four-colour solid border (top cyan, right green, bottom blue, left magenta) */
 .chip-nav {
   display: inline-flex; align-items: center; justify-content: center;
-  padding: .5em .9em;
-  font-size: 1em;
+  padding: .45em .8em;
+  font-size: .88em;
   background-color: transparent;
-  border: .2em solid;
+  border: .12em solid;
   border-color: #0ff #04ff00 #0051ff #d400ff;
   border-radius: 1.5em;
   color: #fff;
@@ -146,7 +146,7 @@ label.field { display: block; font-size: 13px; color: var(--muted); margin-botto
   box-shadow: 0 0 14px rgba(0, 255, 255, 0.4);
 }
 @media (min-width: 1024px) {
-  .chip-nav { font-size: .94em; padding: .5em .72em; margin: 4px 2px; }
+  .chip-nav { font-size: .86em; padding: .45em .7em; margin: 4px 1px; }
 }
 
 .ad-slot {
@@ -305,7 +305,7 @@ table.dl td { border: 1px solid var(--line); padding: 12px; background: var(--pa
 /* ---- mobile (<=639px): tap targets, smaller badges/OTT, no iOS zoom ---- */
 @media (max-width: 639px) {
   .chip { min-height: 38px; padding: 6px 14px; font-size: 13px; }
-  .chip-nav { padding: .5em .9em; font-size: .95em; }
+  .chip-nav { padding: .45em .8em; font-size: .88em; }
   .badge { font-size: 10px; padding: 2px 5px; }
   .ott-circle { width: 68px !important; height: 68px !important; }
   .input, select.input, textarea.input { font-size: 16px; min-height: 44px; }
