@@ -43,6 +43,7 @@ const movieSchema = new mongoose.Schema(
     screenshots: [String],
     featured: Boolean, trending: Boolean, status: String, views: Number,
     createdAt: Number, updatedAt: Number,
+    bloggerPostId: String, bloggerSyncedAt: Number, bloggerSyncError: String,
   },
   { versionKey: false }
 );
@@ -122,6 +123,10 @@ function toMovie(doc: Record<string, unknown>): Movie {
     ...(doc as unknown as Movie),
     platform: (doc.platform as string) || "",
     screenshots: Array.isArray(doc.screenshots) ? (doc.screenshots as string[]) : [],
+    // Blogger sync fields default for movies saved before they existed
+    bloggerPostId: (doc.bloggerPostId as string) || "",
+    bloggerSyncedAt: Number(doc.bloggerSyncedAt) || 0,
+    bloggerSyncError: (doc.bloggerSyncError as string) || "",
     id: String(doc._id),
   };
 }
@@ -326,6 +331,20 @@ export async function saveMovie(input: Partial<Movie>): Promise<Movie> {
       : existing ? existing.views : 0,
     createdAt: existing ? existing.createdAt : input.createdAt || now,
     updatedAt: now,
+    // Blogger sync fields are server-owned (like createdAt). On update the
+    // existing values always win: the admin form round-trips the whole
+    // movie object, so trusting the input could resurrect a stale/empty
+    // bloggerPostId and duplicate the Blogspot post on the next sync.
+    // Input values are honoured only for a brand-new movie (e.g. import).
+    bloggerPostId: existing
+      ? existing.bloggerPostId || ""
+      : cap(input.bloggerPostId, 200),
+    bloggerSyncedAt: existing
+      ? existing.bloggerSyncedAt || 0
+      : Math.max(0, Number(input.bloggerSyncedAt) || 0),
+    bloggerSyncError: existing
+      ? existing.bloggerSyncError || ""
+      : cap(input.bloggerSyncError, 1000),
   };
   if (!hasDb) {
     const i = mem.movies.findIndex((m) => m.id === base.id);
@@ -342,6 +361,35 @@ export async function saveMovie(input: Partial<Movie>): Promise<Movie> {
   }
   const created = await Movie.create(rest);
   return toMovie(created.toObject() as Record<string, unknown>);
+}
+
+/**
+ * Update ONLY the Blogger sync bookkeeping fields of a movie.
+ * Deliberately does not touch updatedAt (or anything else), so a sync
+ * does not make the movie look freshly edited. Only the keys present
+ * in `patch` are written. Returns the updated movie, or null if the
+ * movie does not exist.
+ */
+export async function updateMovieBloggerSync(
+  id: string,
+  patch: Partial<Pick<Movie, "bloggerPostId" | "bloggerSyncedAt" | "bloggerSyncError">>
+): Promise<Movie | null> {
+  const clean: Record<string, string | number> = {};
+  if (patch.bloggerPostId !== undefined) clean.bloggerPostId = cap(patch.bloggerPostId, 200);
+  if (patch.bloggerSyncedAt !== undefined)
+    clean.bloggerSyncedAt = Math.max(0, Number(patch.bloggerSyncedAt) || 0);
+  if (patch.bloggerSyncError !== undefined) clean.bloggerSyncError = cap(patch.bloggerSyncError, 1000);
+  if (!hasDb) {
+    const m = mem.movies.find((x) => x.id === id);
+    if (!m) return null;
+    Object.assign(m, clean);
+    return { ...m };
+  }
+  if (!mongoose.isValidObjectId(id)) return null;
+  await db();
+  const { Movie } = models();
+  const doc = await Movie.findByIdAndUpdate(id, { $set: clean }, { new: true }).lean();
+  return doc ? toMovie(doc as Record<string, unknown>) : null;
 }
 
 export async function deleteMovie(id: string): Promise<void> {

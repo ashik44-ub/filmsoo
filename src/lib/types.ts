@@ -32,6 +32,11 @@ export interface Movie {
   views: number;
   createdAt: number;
   updatedAt: number;
+  // Blogspot (Blogger) sync bookkeeping — server-owned, set only by the
+  // Blogger sync code (src/lib/blogger-sync.ts). Never shown publicly.
+  bloggerPostId?: string; // Blogger post id once pushed, "" = not on Blogspot
+  bloggerSyncedAt?: number; // epoch ms of last successful push/delete, 0 = never
+  bloggerSyncError?: string; // last sync error message, "" = no error
 }
 
 export interface Category {

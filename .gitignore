@@ -4,3 +4,7 @@ node_modules/
 .env
 *.tsbuildinfo
 next-env.d.ts
+
+# Real env files stay out of git; only the placeholder example is tracked
+.env.*
+!.env.example
